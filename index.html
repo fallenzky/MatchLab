@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatchLab // Quant Engine Pro (EV+, Poisson, No-Vig, Monte Carlo & Surebet)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #05070a;
+      --bg-surface: #0b0f17;
+      --bg-elevated: #111622;
+      --bg-hover: #171e2e;
+      --border: #1c2434;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-focus: #00e5ff;
+      --text-primary: #f4f7fb;
+      --text-secondary: #8c9bb3;
+      --text-muted: #526178;
+      --neon-green: #00ff88;
+      --neon-green-dim: rgba(0, 255, 136, 0.1);
+      --neon-green-border: rgba(0, 255, 136, 0.28);
+      --neon-cyan: #00e5ff;
+      --neon-cyan-dim: rgba(0, 229, 255, 0.1);
+      --neon-red: #ff3b5c;
+      --neon-red-dim: rgba(255, 59, 92, 0.1);
+      --neon-red-border: rgba(255, 59, 92, 0.28);
+      --neon-amber: #ffb800;
+      --neon-amber-dim: rgba(255, 184, 0, 0.1);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+
+      /* Densidade (Confortável padrão) */
+      --body-pad: 28px 18px 72px;
+      --header-margin: 28px;
+      --header-pad: 16px 20px;
+      --grid-gap: 24px;
+      --card-pad: 22px;
+      --card-radius: 14px;
+      --section-gap: 20px;
+      --item-pad: 15px;
+      --bar-pad: 15px;
+      --input-pad-y: 9px;
+      --input-pad-x: 12px;
+      --stat-pad: 14px;
+      --banner-pad: 18px 20px;
+    }
+
+    body.density-compact {
+      --body-pad: 16px 14px 48px;
+      --header-margin: 16px;
+      --header-pad: 11px 16px;
+      --grid-gap: 14px;
+      --card-pad: 14px;
+      --card-radius: 10px;
+      --section-gap: 12px;
+      --item-pad: 10px 12px;
+      --bar-pad: 10px 12px;
+      --input-pad-y: 6px;
+      --input-pad-x: 10px;
+      --stat-pad: 10px 12px;
+      --banner-pad: 12px 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding: var(--body-pad);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 15% -5%, rgba(0, 255, 136, 0.065), transparent 60%),
+        radial-gradient(ellipse 70% 40% at 88% 0%, rgba(0, 229, 255, 0.06), transparent 60%),
+        linear-gradient(to bottom, rgba(11, 15, 23, 0.4), var(--bg-base));
+      -webkit-font-smoothing: antialiased;
+      transition: padding 0.16s ease;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    /* Header & Nav */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--header-pad);
+      margin-bottom: var(--header-margin);
+      background: rgba(11, 15, 23, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--neon-green);
+      box-shadow: 0 0 14px var(--neon-green), 0 0 28px rgba(0, 255, 136, 0.35);
+    }
+    .brand h1 {
+      font-size: 1.24rem; font-weight: 800; letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+    .brand span {
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+      letter-spacing: 0.06em; color: var(--neon-green);
+      background: var(--neon-green-dim); padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--neon-green-border);
+    }
+
+    .density-toggle {
+      display: inline-flex;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .density-btn {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .density-btn:hover { color: var(--text-primary); }
+    .density-btn.active {
+      background: var(--bg-elevated);
+      color: var(--neon-cyan);
+      border-color: rgba(0, 229, 255, 0.32);
+    }
+
+    .nav-tabs {
+      display: flex; background: var(--bg-base); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent; color: var(--text-secondary); padding: 7px 12px;
+      border-radius: 7px; font-size: 0.78rem; font-weight: 600;
+      font-family: var(--font-sans); cursor: pointer; border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+    body.density-compact .tab-btn { padding: 5px 10px; font-size: 0.75rem; }
+    .tab-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.03); }
+    .tab-btn.active {
+      background: var(--bg-elevated); color: var(--neon-green);
+      border-color: var(--neon-green-border);
+      box-shadow: 0 2px 10px rgba(0, 255, 136, 0.08);
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    button { font-family: var(--font-sans); cursor: pointer; border: none; transition: all 0.16s ease; }
+
+    .btn-ghost {
+      background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+    }
+    body.density-compact .btn-ghost { padding: 5px 10px; font-size: 0.74rem; }
+    .btn-ghost:hover {
+      color: var(--text-primary); border-color: #2d3b52; background: var(--bg-hover);
+    }
+
+    .btn-primary {
+      background: var(--neon-green); color: #03120a; font-weight: 700;
+      padding: 9px 15px; border-radius: 8px; font-size: 0.8rem;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.22);
+    }
+    body.density-compact .btn-primary { padding: 7px 12px; font-size: 0.76rem; }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .btn-cyan {
+      background: var(--neon-cyan-dim); color: var(--neon-cyan);
+      border: 1px solid rgba(0, 229, 255, 0.28); padding: 7px 12px;
+      border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+    }
+    body.density-compact .btn-cyan { padding: 5px 10px; font-size: 0.74rem; }
+    .btn-cyan:hover { background: var(--neon-cyan); color: #031014; }
+
+    .btn-send {
+      background: var(--neon-green-dim); color: var(--neon-green);
+      border: 1px solid var(--neon-green-border); padding: 5px 10px;
+      border-radius: 6px; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+    }
+    .btn-send:hover { background: var(--neon-green); color: #03120a; }
+
+    /* Grids & Cards */
+    .grid {
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: var(--grid-gap); align-items: start;
+    }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--card-radius); padding: var(--card-pad); box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap; gap: 10px;
+    }
+    body.density-compact .card-header { margin-bottom: 10px; padding-bottom: 8px; }
+
+    .card-title {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-secondary);
+    }
+
+    .stake-bar, .poisson-inputs-grid, .sim-controls, .arb-header-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      background: var(--bg-elevated); padding: var(--bar-pad); border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: var(--section-gap);
+    }
+    .sim-controls { grid-template-columns: repeat(3, 1fr); }
+    .arb-header-bar { grid-template-columns: 1.4fr 1fr 1.1fr; }
+    @media (max-width: 720px) { .arb-header-bar { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .stake-bar, .poisson-inputs-grid, .sim-controls { grid-template-columns: 1fr; } }
+
+    .input-group label {
+      display: block; font-size: 0.7rem; color: var(--text-secondary);
+      margin-bottom: 5px; font-weight: 600; letter-spacing: 0.01em;
+    }
+    body.density-compact .input-group label { margin-bottom: 3px; font-size: 0.67rem; }
+
+    .input-wrapper { position: relative; display: flex; align-items: center; }
+    .input-prefix {
+      position: absolute; left: 11px; font-family: var(--font-mono);
+      font-size: 0.82rem; color: var(--text-muted); pointer-events: none;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%; background: var(--bg-base); border: 1px solid var(--border);
+      color: var(--text-primary); padding: var(--input-pad-y) var(--input-pad-x); border-radius: 8px;
+      font-family: var(--font-mono); font-size: 0.84rem; outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    body.density-compact input[type="text"],
+    body.density-compact input[type="number"],
+    body.density-compact select { font-size: 0.8rem; border-radius: 6px; }
+
+    select { font-family: var(--font-sans); }
+    .has-prefix input { padding-left: 34px; }
+    input:focus, select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1);
+    }
+
+    /* Selections */
+    .selections-list { display: flex; flex-direction: column; gap: 10px; }
+    body.density-compact .selections-list { gap: 8px; }
+
+    .selection-item {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: var(--item-pad); transition: border-color 0.15s ease;
+    }
+    body.density-compact .selection-item { border-radius: 8px; }
+    .selection-item:hover { border-color: #263248; }
+
+    .selection-top {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px;
+      margin-bottom: 10px; align-items: center;
+    }
+    body.density-compact .selection-top { margin-bottom: 7px; }
+
+    .selection-top input {
+      font-family: var(--font-sans); font-weight: 600; font-size: 0.86rem;
+      background: var(--bg-base); border: 1px solid var(--border-subtle); padding: 6px 10px;
+    }
+    body.density-compact .selection-top input { font-size: 0.8rem; padding: 5px 8px; }
+    .selection-top input:focus { border-color: var(--border-focus); }
+
+    .btn-remove {
+      background: transparent; color: var(--text-muted); font-size: 1.1rem;
+      padding: 3px 7px; border-radius: 6px; line-height: 1;
+    }
+    .btn-remove:hover { color: var(--neon-red); background: var(--neon-red-dim); }
+
+    .selection-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 540px) { .selection-metrics { grid-template-columns: 1fr; } }
+
+    .metric-box {
+      background: var(--bg-base); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; display: flex;
+      flex-direction: column; justify-content: center;
+    }
+    body.density-compact .metric-box { padding: 6px 8px; border-radius: 6px; }
+    .metric-box span.lbl {
+      font-size: 0.66rem; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.05em; font-weight: 600;
+    }
+    .metric-box strong { font-family: var(--font-mono); font-size: 0.86rem; margin-top: 2px; }
+    body.density-compact .metric-box strong { font-size: 0.8rem; }
+
+    .add-leg-btn {
+      width: 100%; margin-top: 12px; padding: 11px; background: transparent;
+      border: 1px dashed #29364d; color: var(--neon-cyan);
+      border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+    }
+    body.density-compact .add-leg-btn { margin-top: 8px; padding: 8px; font-size: 0.76rem; border-radius: 8px; }
+    .add-leg-btn:hover {
+      background: rgba(0, 229, 255, 0.05); border-color: var(--neon-cyan);
+    }
+
+    /* Summary Panel */
+    .summary-panel { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .ev-banner {
+      padding: var(--banner-pad); border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-elevated); display: flex; justify-content: space-between; align-items: center;
+      gap: 12px;
+    }
+    body.density-compact .ev-banner { border-radius: 8px; }
+    .ev-banner.positive {
+      border-color: var(--neon-green-border);
+      background: linear-gradient(135deg, rgba(0, 255, 136, 0.11) 0%, var(--bg-elevated) 75%);
+    }
+    .ev-banner.negative {
+      border-color: var(--neon-red-border);
+      background: linear-gradient(135deg, rgba(255, 59, 92, 0.11) 0%, var(--bg-elevated) 75%);
+    }
+    .ev-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-secondary); }
+    .ev-value { font-family: var(--font-mono); font-size: 1.7rem; font-weight: 700; margin-top: 2px; letter-spacing: -0.02em; }
+    body.density-compact .ev-value { font-size: 1.35rem; }
+    .ev-badge {
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700;
+      padding: 5px 9px; border-radius: 6px; letter-spacing: 0.04em; white-space: nowrap;
+    }
+
+    .positive .ev-value, .text-green { color: var(--neon-green); }
+    .positive .ev-badge { background: var(--neon-green-dim); color: var(--neon-green); border: 1px solid var(--neon-green-border); }
+    .negative .ev-value, .text-red { color: var(--neon-red); }
+    .negative .ev-badge { background: var(--neon-red-dim); color: var(--neon-red); border: 1px solid var(--neon-red-border); }
+    .text-cyan { color: var(--neon-cyan); }
+    .text-amber { color: var(--neon-amber); }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    body.density-compact .stats-grid { gap: 8px; }
+    .stat-tile {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: var(--stat-pad);
+    }
+    body.density-compact .stat-tile { border-radius: 8px; }
+    .stat-tile .title { font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 3px; }
+    .stat-tile .num { font-family: var(--font-mono); font-size: 1.12rem; font-weight: 700; color: var(--text-primary); }
+    body.density-compact .stat-tile .num { font-size: 0.98rem; }
+    .stat-tile .sub { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); margin-top: 3px; }
+
+    .prob-bar-box {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: var(--stat-pad);
+    }
+    .prob-bar-labels {
+      display: flex; justify-content: space-between; font-size: 0.72rem;
+      margin-bottom: 7px; font-family: var(--font-mono); gap: 8px; flex-wrap: wrap;
+    }
+    .bar-track {
+      height: 7px; background: var(--bg-base); border-radius: 99px;
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .bar-fill-real {
+      height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+      transition: width 0.25s ease;
+    }
+
+    .kelly-box {
+      background: var(--bg-base); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; display: flex;
+      justify-content: space-between; align-items: center; font-size: 0.78rem;
+    }
+    .kelly-box span { color: var(--text-secondary); font-weight: 500; }
+    .kelly-box strong { font-family: var(--font-mono); color: var(--neon-cyan); }
+
+    .formula-note {
+      font-size: 0.72rem; color: var(--text-muted); line-height: 1.45;
+      border-top: 1px solid var(--border-subtle); padding-top: 10px;
+    }
+
+    /* Poisson & No-Vig */
+    .team-block {
+      background: var(--bg-base); border: 1px solid var(--border);
+      border-radius: 10px; padding: var(--stat-pad);
+    }
+    .team-block-title {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--neon-cyan); font-weight: 700; margin-bottom: 8px;
+    }
+    .team-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+    .slider-bar {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: var(--stat-pad); margin-bottom: var(--section-gap);
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .slider-bar input[type="range"] { accent-color: var(--neon-green); cursor: pointer; flex: 1; min-width: 140px; }
+
+    .market-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    body.density-compact .market-table { font-size: 0.76rem; }
+    .market-table th {
+      text-align: left; font-size: 0.68rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted); padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .market-table td {
+      padding: 8px 8px; border-bottom: 1px solid rgba(28, 36, 52, 0.65); font-family: var(--font-mono);
+    }
+    body.density-compact .market-table td { padding: 6px 8px; }
+    .market-table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    .market-table td:first-child { font-family: var(--font-sans); font-weight: 500; color: var(--text-primary); }
+
+    .score-matrix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .score-pill {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; display: flex;
+      justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.78rem;
+    }
+    body.density-compact .score-pill { padding: 6px 8px; font-size: 0.74rem; }
+
+    /* Monte Carlo */
+    .chart-wrapper {
+      background: var(--bg-base); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; position: relative;
+    }
+    #mcCanvas { width: 100%; height: 290px; display: block; }
+    body.density-compact #mcCanvas { height: 240px; }
+    .chart-legend {
+      display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.7rem;
+      font-family: var(--font-mono); color: var(--text-secondary); margin-top: 10px;
+      padding-top: 8px; border-top: 1px solid var(--border-subtle);
+    }
+    .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+
+    /* Diário de Operações */
+    .diary-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: var(--section-gap);
+    }
+    @media (max-width: 760px) { .diary-stats { grid-template-columns: repeat(2, 1fr); } }
+
+    .diary-item {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: var(--item-pad); display: flex;
+      justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .diary-item.status-green { border-left: 3px solid var(--neon-green); }
+    .diary-item.status-red { border-left: 3px solid var(--neon-red); }
+    .diary-item.status-pending { border-left: 3px solid var(--neon-amber); }
+
+    .status-actions { display: flex; gap: 6px; align-items: center; }
+    .badge-pill {
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+      padding: 3px 7px; border-radius: 5px; text-transform: uppercase;
+    }
+    .badge-green { background: var(--neon-green-dim); color: var(--neon-green); }
+    .badge-red { background: var(--neon-red-dim); color: var(--neon-red); }
+    .badge-pending { background: var(--neon-amber-dim); color: var(--neon-amber); }
+
+    /* Surebet Styles */
+    .round-group { display: flex; gap: 6px; }
+    .round-btn {
+      flex: 1; padding: 7px 9px; border-radius: 7px; font-size: 0.74rem;
+      font-family: var(--font-mono); font-weight: 600; background: var(--bg-base);
+      color: var(--text-secondary); border: 1px solid var(--border);
+    }
+    body.density-compact .round-btn { padding: 5px 8px; font-size: 0.72rem; }
+    .round-btn:hover { color: var(--text-primary); border-color: #2c3a52; }
+    .round-btn.active {
+      background: var(--neon-cyan-dim); color: var(--neon-cyan);
+      border-color: rgba(0, 229, 255, 0.42);
+    }
+
+    .arb-leg-grid {
+      display: grid; grid-template-columns: 1.2fr 1.1fr 0.9fr; gap: 8px; align-items: end;
+    }
+    @media (max-width: 640px) { .arb-leg-grid { grid-template-columns: 1fr; } }
+
+    .arb-payout-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--bg-base); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 11px; font-family: var(--font-mono); font-size: 0.76rem;
+      margin-bottom: 6px;
+    }
+    body.density-compact .arb-payout-row { padding: 6px 9px; font-size: 0.72rem; }
+
+    /* Modal Card */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 5, 8, 0.84); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-surface); border: 1px solid #2b3a52;
+      border-radius: 14px; max-width: 540px; width: 100%; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+    #shareCardCanvas {
+      width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border);
+      display: block; margin: 12px 0;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--bg-elevated);
+      border: 1px solid var(--neon-green-border); color: var(--text-primary);
+      padding: 11px 15px; border-radius: 10px; font-size: 0.8rem; font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65); opacity: 0;
+      transform: translateY(10px); pointer-events: none; transition: all 0.2s ease; z-index: 1100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+
+    /* =========================================================
+       MATCHLAB — VISUAL REDESIGN
+       Camada visual adicional: preserva IDs, cálculos e eventos.
+       ========================================================= */
+    :root {
+      --bg-base: #070b10;
+      --bg-surface: #0d141d;
+      --bg-elevated: #121d28;
+      --bg-hover: #182633;
+      --border: #223342;
+      --border-subtle: rgba(164, 190, 205, .11);
+      --border-focus: #55e6b1;
+      --text-primary: #edf7f4;
+      --text-secondary: #a3b7b9;
+      --text-muted: #71878c;
+      --neon-green: #5ce6ad;
+      --neon-green-dim: rgba(92, 230, 173, .11);
+      --neon-green-border: rgba(92, 230, 173, .32);
+      --neon-cyan: #73d9e8;
+      --neon-cyan-dim: rgba(115, 217, 232, .10);
+      --neon-red: #ff7184;
+      --neon-red-dim: rgba(255, 113, 132, .11);
+      --neon-red-border: rgba(255, 113, 132, .30);
+      --neon-amber: #f2c477;
+      --shadow-card: 0 18px 48px rgba(0, 0, 0, .24);
+      --card-radius: 18px;
+      --grid-gap: 22px;
+      --card-pad: 24px;
+      --section-gap: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% -22%, rgba(92,230,173,.12), transparent 48%),
+        radial-gradient(ellipse at 100% 34%, rgba(115,217,232,.055), transparent 34%),
+        #070b10;
+      color: var(--text-primary);
+      letter-spacing: -.012em;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .18;
+      background-image: linear-gradient(rgba(150,190,190,.045) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(150,190,190,.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+    .container { max-width: 1440px; }
+
+    header {
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px 24px;
+      padding: 17px 20px;
+      margin-bottom: 30px;
+      background: rgba(11, 18, 25, .88);
+      border: 1px solid rgba(132, 169, 177, .18);
+      border-radius: 18px;
+      box-shadow: 0 16px 50px rgba(0,0,0,.32);
+      backdrop-filter: blur(22px);
+    }
+    .brand { min-width: max-content; gap: 12px; }
+    .logo-dot {
+      width: 11px; height: 11px;
+      background: var(--neon-green);
+      box-shadow: 0 0 0 5px rgba(92,230,173,.10), 0 0 24px rgba(92,230,173,.5);
+    }
+    .brand h1 { font-size: 1.35rem; letter-spacing: -.055em; }
+    .brand span {
+      color: #8af0c4;
+      background: rgba(92,230,173,.09);
+      border: 1px solid rgba(92,230,173,.23);
+      letter-spacing: .11em;
+      font-size: .61rem;
+      padding: 5px 9px;
+    }
+    .nav-tabs {
+      min-width: 0;
+      align-self: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #344c53 transparent;
+      background: rgba(4,9,13,.55);
+      border-color: rgba(132,169,177,.14);
+      border-radius: 11px;
+      padding: 4px;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 9px 13px;
+      font-size: .75rem;
+      white-space: nowrap;
+      color: #91a8aa;
+      border-radius: 8px;
+    }
+    .tab-btn.active {
+      color: #8af0c4;
+      background: linear-gradient(135deg, rgba(92,230,173,.16), rgba(92,230,173,.055));
+      border-color: rgba(92,230,173,.28);
+      box-shadow: inset 0 1px rgba(255,255,255,.05), 0 4px 14px rgba(0,0,0,.16);
+    }
+    .header-right { justify-content: flex-end; }
+    .density-toggle { border-color: rgba(132,169,177,.18); border-radius: 9px; }
+    .density-btn { padding: 7px 10px; }
+    .density-btn.active {
+      color: var(--neon-cyan);
+      background: rgba(115,217,232,.10);
+      border-color: rgba(115,217,232,.24);
+    }
+
+    .tab-panel { animation: panelEnter .28s cubic-bezier(.2,.7,.2,1); }
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .grid { grid-template-columns: minmax(0, 1.42fr) minmax(330px, .88fr); gap: 22px; }
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(17,27,37,.97), rgba(11,18,26,.98));
+      border: 1px solid rgba(132,169,177,.17);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.025);
+      transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 24px; right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(92,230,173,.32), transparent);
+      pointer-events: none;
+    }
+    .card:hover {
+      border-color: rgba(132,190,184,.27);
+      box-shadow: 0 22px 58px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.035);
+    }
+    .card-header {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom-color: rgba(132,169,177,.13);
+    }
+    .card-title {
+      color: #c0d2d1;
+      font-size: .72rem;
+      letter-spacing: .105em;
+    }
+    .summary-panel { gap: 16px; }
+    .ev-banner {
+      min-height: 112px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(28,43,52,.95), rgba(16,26,35,.95));
+      border-color: rgba(132,169,177,.2);
+      padding: 20px 22px;
+    }
+    .ev-banner.positive {
+      background: linear-gradient(120deg, rgba(29,75,59,.42), rgba(17,31,37,.96) 72%);
+      border-color: rgba(92,230,173,.36);
+    }
+    .ev-banner.negative {
+      background: linear-gradient(120deg, rgba(91,40,52,.38), rgba(17,31,37,.96) 72%);
+    }
+    .ev-label { color: #a9c0bd; letter-spacing: .11em; }
+    .ev-value { font-size: clamp(1.8rem, 3vw, 2.35rem); letter-spacing: -.055em; }
+    .ev-badge { border-radius: 999px; padding: 7px 11px; }
+    .stats-grid { gap: 11px; }
+    .stat-tile, .prob-bar-box, .team-block, .slider-bar, .sim-controls,
+    .stake-bar, .poisson-inputs-grid, .arb-header-bar {
+      background: rgba(5,11,16,.42);
+      border: 1px solid rgba(132,169,177,.15);
+      border-radius: 13px;
+    }
+    .stat-tile {
+      min-height: 94px;
+      padding: 15px 16px;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .stat-tile:hover {
+      background: rgba(23,39,48,.72);
+      border-color: rgba(115,217,232,.22);
+      transform: translateY(-2px);
+    }
+    .stat-tile .title { color: #9eb3b5; font-size: .69rem; letter-spacing: .015em; }
+    .stat-tile .num { font-size: 1.22rem; letter-spacing: -.035em; }
+    .stat-tile .sub { color: #71888c; }
+    .selection-item {
+      background: linear-gradient(135deg, rgba(21,33,44,.92), rgba(13,21,29,.92));
+      border-color: rgba(132,169,177,.17);
+      border-radius: 13px;
+      padding: 15px;
+    }
+    .selection-item:hover { border-color: rgba(92,230,173,.28); }
+    .selection-top input {
+      background: rgba(5,11,16,.72);
+      border-color: rgba(132,169,177,.14);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .metric-box {
+      background: rgba(4,9,14,.52);
+      border-color: rgba(132,169,177,.13);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .metric-box span.lbl { color: #789094; }
+    .metric-box strong { font-size: .9rem; }
+    .add-leg-btn {
+      border: 1px dashed rgba(115,217,232,.38);
+      color: #8be1ec;
+      border-radius: 11px;
+      padding: 13px;
+      background: rgba(115,217,232,.025);
+    }
+    .add-leg-btn:hover { background: rgba(115,217,232,.08); }
+    .input-group label {
+      color: #9db2b4;
+      font-size: .69rem;
+      letter-spacing: .025em;
+    }
+    input[type="text"], input[type="number"], select {
+      min-height: 41px;
+      color: #edf7f4;
+      background: #080f15;
+      border: 1px solid #293c47;
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+    input::placeholder { color: #61777d; }
+    input:hover, select:hover { border-color: #3b5660; }
+    input:focus, select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(92,230,173,.11);
+    }
+    .btn-primary {
+      color: #062017;
+      background: linear-gradient(135deg, #7aefbd, #49d99e);
+      border-radius: 9px;
+      padding: 10px 16px;
+      box-shadow: 0 7px 20px rgba(66,211,151,.16), inset 0 1px rgba(255,255,255,.4);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(66,211,151,.22); }
+    .btn-ghost, .btn-cyan {
+      border-radius: 9px;
+      padding: 9px 13px;
+      background: rgba(255,255,255,.035);
+      border-color: rgba(132,169,177,.2);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,.075); border-color: rgba(132,169,177,.4); }
+    .btn-cyan {
+      color: #8be4ee;
+      background: rgba(115,217,232,.08);
+      border-color: rgba(115,217,232,.26);
+    }
+    .btn-cyan:hover { color: #06171b; background: #73d9e8; }
+    .btn-send { border-radius: 7px; }
+    .kelly-box {
+      background: rgba(5,11,16,.55);
+      border-color: rgba(132,169,177,.15);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .bar-track { height: 9px; background: #080f15; border-color: rgba(132,169,177,.13); }
+    .bar-fill-real { border-radius: 99px; }
+    .team-block { padding: 16px; }
+    .team-block-title { letter-spacing: .1em; }
+    .market-table th { color: #82999d; padding: 11px 10px; }
+    .market-table td { padding: 12px 10px; border-bottom-color: rgba(132,169,177,.10); }
+    .market-table tbody tr:hover { background: rgba(115,217,232,.045); }
+    .score-pill, .arb-payout-row {
+      background: rgba(5,11,16,.55);
+      border-color: rgba(132,169,177,.16);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .chart-wrapper {
+      background: rgba(4,9,14,.55);
+      border-color: rgba(132,169,177,.17);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .diary-item {
+      background: linear-gradient(135deg, rgba(21,33,44,.9), rgba(13,21,29,.9));
+      border: 1px solid rgba(132,169,177,.16);
+      border-left-width: 3px;
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .badge-pill { border-radius: 999px; padding: 5px 9px; letter-spacing: .06em; }
+    .round-btn { border-radius: 8px; }
+    .round-btn.active { background: rgba(115,217,232,.12); }
+    .modal-backdrop { background: rgba(2,7,10,.82); backdrop-filter: blur(12px); }
+    .modal-card {
+      background: linear-gradient(145deg, #12202a, #0b141c);
+      border-color: rgba(132,169,177,.25);
+      border-radius: 18px;
+    }
+    .toast {
+      background: #14251f;
+      border-color: rgba(92,230,173,.42);
+      border-radius: 12px;
+      padding: 13px 17px;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--neon-cyan);
+      outline-offset: 3px;
+    }
+    ::selection { color: #061b13; background: rgba(92,230,173,.75); }
+    * { scrollbar-width: thin; scrollbar-color: #344c53 transparent; }
+
+    @media (max-width: 1100px) {
+      header { grid-template-columns: 1fr auto; }
+      .nav-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+      .header-right { grid-column: 2; grid-row: 1; }
+      .grid { grid-template-columns: minmax(0, 1fr) minmax(290px, .8fr); }
+    }
+    @media (max-width: 820px) {
+      body { padding: 16px 12px 48px; }
+      header { position: relative; top: auto; padding: 15px; margin-bottom: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      .summary-panel { position: static; }
+    }
+    @media (max-width: 560px) {
+      :root { --card-pad: 16px; }
+      header { grid-template-columns: 1fr; gap: 13px; }
+      .brand { flex-wrap: wrap; }
+      .header-right { grid-column: 1; grid-row: 2; justify-content: flex-start; }
+      .nav-tabs { grid-column: 1; grid-row: 3; width: 100%; }
+      .tab-btn { padding: 9px 11px; }
+      .card { border-radius: 14px; }
+      .card-header { align-items: flex-start; }
+      .ev-banner { align-items: flex-start; flex-direction: column; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .stat-tile { min-height: 86px; padding: 12px; }
+      .stat-tile .num { font-size: 1.05rem; }
+      .diary-stats { grid-template-columns: 1fr 1fr; }
+      .status-actions { width: 100%; justify-content: flex-end; }
+      .market-table { font-size: .72rem; }
+      .market-table th, .market-table td { padding: 9px 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+  
+
+    /* MATCHLAB — clean monochrome refinement */
+    :root {
+      --bg-base: #090909;
+      --bg-surface: #111111;
+      --bg-elevated: #181818;
+      --bg-hover: #222222;
+      --border: #2b2b2b;
+      --border-subtle: rgba(255,255,255,.075);
+      --border-focus: #d4d4d4;
+      --text-primary: #f5f5f5;
+      --text-secondary: #b0b0b0;
+      --text-muted: #777777;
+      --neon-green: #d8d8d8;
+      --neon-green-dim: rgba(255,255,255,.075);
+      --neon-green-border: rgba(255,255,255,.2);
+      --neon-cyan: #e5e5e5;
+      --neon-cyan-dim: rgba(255,255,255,.07);
+      --neon-red: #bdbdbd;
+      --neon-red-dim: rgba(255,255,255,.06);
+      --neon-red-border: rgba(255,255,255,.18);
+      --neon-amber: #c8c8c8;
+      --shadow-card: 0 10px 30px rgba(0,0,0,.22);
+    }
+
+    body {
+      background: #090909;
+      background-image: none;
+      color: #f2f2f2;
+    }
+
+    header {
+      background: rgba(17,17,17,.94);
+      border-color: #292929;
+      box-shadow: 0 8px 28px rgba(0,0,0,.18);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo-dot {
+      background: #e5e5e5;
+      box-shadow: none;
+    }
+
+    .brand h1 { color: #f5f5f5; }
+    .brand span { color: #858585; }
+
+    .nav-tabs {
+      background: #151515;
+      border: 1px solid #292929;
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .tab-btn {
+      color: #929292;
+      border-radius: 7px;
+      transition: background .18s ease, color .18s ease;
+    }
+
+    .tab-btn:hover { color: #f2f2f2; background: #242424; }
+    .tab-btn.active {
+      color: #111;
+      background: #ededed;
+      box-shadow: none;
+    }
+
+    .card, .panel, .stat-tile, .metric-box, .team-block {
+      background: #121212;
+      border-color: #292929;
+      box-shadow: 0 8px 24px rgba(0,0,0,.16);
+    }
+
+    .card {
+      border-radius: 12px;
+      box-shadow: none;
+    }
+
+    .card-header { border-bottom-color: #292929; }
+    .card-title, .section-title, h2, h3 { color: #eeeeee; }
+    p, .description, .helper-text { color: #a0a0a0; }
+
+    .ev-banner {
+      background: #1a1a1a;
+      border: 1px solid #343434;
+      color: #f0f0f0;
+      box-shadow: none;
+    }
+
+    .ev-banner strong, .ev-banner .value { color: #fff; }
+
+    input[type="text"], input[type="number"], select, textarea {
+      color: #f0f0f0;
+      background: #0c0c0c;
+      border: 1px solid #333;
+      border-radius: 8px;
+    }
+
+    input::placeholder, textarea::placeholder { color: #686868; }
+    input:hover, select:hover, textarea:hover { border-color: #555; }
+    input:focus, select:focus, textarea:focus {
+      border-color: #bdbdbd;
+      box-shadow: 0 0 0 3px rgba(255,255,255,.07);
+      outline: none;
+    }
+
+    .input-group label, label { color: #b5b5b5; }
+
+    button, .btn, .btn-ghost, .btn-cyan, .round-btn {
+      border-radius: 8px;
+      box-shadow: none;
+      transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+    }
+
+    .btn-primary {
+      color: #111;
+      background: #ededed;
+      border: 1px solid #ededed;
+      box-shadow: none;
+    }
+
+    .btn-primary:hover {
+      color: #000;
+      background: #fff;
+      border-color: #fff;
+      box-shadow: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost, .btn-cyan, .round-btn {
+      color: #d0d0d0;
+      background: #1a1a1a;
+      border: 1px solid #333;
+    }
+
+    .btn-ghost:hover, .btn-cyan:hover, .round-btn:hover {
+      color: #fff;
+      background: #292929;
+      border-color: #555;
+    }
+
+    .round-btn.active {
+      color: #111;
+      background: #e5e5e5;
+      border-color: #e5e5e5;
+    }
+
+    .add-leg-btn {
+      color: #d0d0d0;
+      background: #151515;
+      border-color: #555;
+    }
+    .add-leg-btn:hover { background: #222; }
+
+    .stat-tile .num, .metric-box strong, .score-value { color: #f5f5f5; }
+    .stat-tile .lbl, .metric-box span.lbl { color: #888; }
+
+    .bar-track { background: #292929; border-color: #333; }
+    .bar-fill-real { background: #d5d5d5; }
+    .progress-bar, progress { accent-color: #d5d5d5; }
+
+    .kelly-box, .score-pill, .arb-payout-row, .chart-wrapper {
+      background: #0d0d0d;
+      border-color: #2d2d2d;
+      color: #dedede;
+      box-shadow: none;
+    }
+
+    .market-table th { color: #a8a8a8; }
+    .market-table td { color: #dedede; border-bottom-color: #292929; }
+    .market-table tbody tr:hover { background: #1b1b1b; }
+
+    .badge-pill, .status-badge, .tag {
+      color: #d6d6d6;
+      background: #242424;
+      border: 1px solid #383838;
+    }
+
+    .diary-item {
+      color: #e5e5e5;
+      background: #151515;
+      border: 1px solid #303030;
+      border-left: 1px solid #454545;
+      box-shadow: none;
+    }
+
+    .modal-backdrop { background: rgba(0,0,0,.78); }
+    .modal-card {
+      color: #eee;
+      background: #151515;
+      border: 1px solid #383838;
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+    }
+
+    .toast {
+      color: #eee;
+      background: #202020;
+      border: 1px solid #444;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+
+    button:focus-visible {
+      outline: 2px solid #e5e5e5;
+      outline-offset: 3px;
+    }
+
+    ::selection { color: #080808; background: #dcdcdc; }
+    * { scrollbar-color: #555 #111; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .card, .stat-tile, .team-block { transition: border-color .18s ease, background .18s ease; }
+      .card:hover { border-color: #3a3a3a; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-dot"></div>
+        <h1>MatchLab</h1>
+        <span>QUANT ENGINE PRO</span>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="evTab">Calculadora EV+</button>
+        <button class="tab-btn" data-tab="poissonTab">Modelo Poisson</button>
+        <button class="tab-btn" data-tab="noVigTab">Removedor de Margem</button>
+        <button class="tab-btn" data-tab="surebetTab">Arbitragem (Surebet)</button>
+        <button class="tab-btn" data-tab="monteCarloTab">Simulador Monte Carlo</button>
+        <button class="tab-btn" data-tab="diaryTab">Diário & ROI <span id="diaryCountBadge" style="font-family:var(--font-mono);color:var(--neon-cyan);">(0)</span></button>
+      </nav>
+
+      <div class="header-right">
+        <div class="density-toggle" id="densityToggle" title="Densidade visual da interface">
+          <button type="button" class="density-btn active" data-density="comfortable">Confortável</button>
+          <button type="button" class="density-btn" data-density="compact">Compacto</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ABA 1: CALCULADORA EV+ -->
+    <div class="tab-panel active" id="evTab">
+      <div class="grid">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Seleções da Múltipla</h2>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <span id="legCount" style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--neon-cyan);">2 seleções</span>
+              <button class="btn-ghost" id="btnExample">Exemplo EV+</button>
+              <button class="btn-ghost" id="btnReset">Limpar</button>
+            </div>
+          </div>
+
+          <div class="stake-bar">
+            <div class="input-group">
+              <label for="stakeInput">Valor da Aposta (Stake)</label>
+              <div class="input-wrapper has-prefix">
+                <span class="input-prefix">R$</span>
+                <input type="number" id="stakeInput" value="100" min="1" step="5">
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="bankrollInput">Banca Total (Ref. Kelly & Simulador)</label>
+              <div class="input-wrapper has-prefix">
+                <span class="input-prefix">R$</span>
+                <input type="number" id="bankrollInput" value="2000" min="10" step="50">
+              </div>
+            </div>
+          </div>
+
+          <div class="selections-list" id="selectionsList"></div>
+
+          <button class="add-leg-btn" id="btnAddLeg">+ Adicionar Seleção</button>
+        </section>
+
+        <aside class="summary-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Diagnóstico Matemático</h2>
+              <button class="btn-cyan" id="btnOpenShareCard">Card PNG</button>
+            </div>
+
+            <div class="ev-banner positive" id="evBanner">
+              <div>
+                <div class="ev-label">Valor Esperado (EV)</div>
+                <div class="ev-value" id="evPercent">+0.00%</div>
+              </div>
+              <div class="ev-badge" id="evStatus">EV+ POSITIVO</div>
+            </div>
+
+            <div class="stats-grid" style="margin-top: 12px;">
+              <div class="stat-tile">
+                <div class="title">Odd Total Combinada</div>
+                <div class="num" id="totalOdd">1.00</div>
+                <div class="sub" id="fairOdd">Odd Justa: 1.00</div>
+              </div>
+
+              <div class="stat-tile">
+                <div class="title">Retorno Potencial</div>
+                <div class="num" id="potentialReturn">R$ 0,00</div>
+                <div class="sub" id="netProfit">Lucro: R$ 0,00</div>
+              </div>
+
+              <div class="stat-tile">
+                <div class="title">Prob. Implícita (Casa)</div>
+                <div class="num" id="impliedProb">0.00%</div>
+                <div class="sub">Exigida pela odd</div>
+              </div>
+
+              <div class="stat-tile">
+                <div class="title">Prob. Real Estimada</div>
+                <div class="num text-green" id="realProb">0.00%</div>
+                <div class="sub">Seu modelo combinado</div>
+              </div>
+            </div>
+
+            <div class="prob-bar-box" style="margin-top: 12px;">
+              <div class="prob-bar-labels">
+                <span style="color: var(--text-secondary);">Edge (Vantagem): <strong id="edgeDiff" class="text-green">+0.00%</strong></span>
+                <span style="color: var(--text-secondary);">Lucro Esperado: <strong id="evMoney">R$ 0,00</strong></span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill-real" id="probBarFill" style="width: 50%;"></div>
+              </div>
+            </div>
+
+            <div class="kelly-box" style="margin-top: 12px;">
+              <span>Sugestão Kelly (¼ conservador):</span>
+              <strong id="kellyStake">R$ 0,00 (0.0%)</strong>
+            </div>
+
+            <div style="margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <button class="btn-primary" id="btnSaveToDiary">+ Salvar no Diário</button>
+              <button class="btn-ghost" id="btnGoMonteCarlo">Simular 500x &rarr;</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ABA 2: MODELO POISSON MANUAL AVANÇADO -->
+    <div class="tab-panel" id="poissonTab">
+      <div class="grid">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Médias de Gols & Fator Casa</h2>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">Médias recentes por equipe</span>
+          </div>
+
+          <div class="poisson-inputs-grid">
+            <div class="team-block">
+              <div class="team-block-title">Mandante (Casa)</div>
+              <div class="input-group">
+                <label>Nome do Time</label>
+                <input type="text" id="homeName" value="Fluminense">
+              </div>
+              <div class="team-fields">
+                <div class="input-group">
+                  <label>Gols Pró / Jogo</label>
+                  <input type="number" id="homeScored" value="1.65" min="0.05" max="6" step="0.05">
+                </div>
+                <div class="input-group">
+                  <label>Gols Sofridos / Jogo</label>
+                  <input type="number" id="homeConceded" value="0.95" min="0.05" max="6" step="0.05">
+                </div>
+              </div>
+            </div>
+
+            <div class="team-block">
+              <div class="team-block-title" style="color: var(--neon-green);">Visitante (Fora)</div>
+              <div class="input-group">
+                <label>Nome do Time</label>
+                <input type="text" id="awayName" value="Corinthians">
+              </div>
+              <div class="team-fields">
+                <div class="input-group">
+                  <label>Gols Pró / Jogo</label>
+                  <input type="number" id="awayScored" value="1.20" min="0.05" max="6" step="0.05">
+                </div>
+                <div class="input-group">
+                  <label>Gols Sofridos / Jogo</label>
+                  <input type="number" id="awayConceded" value="1.30" min="0.05" max="6" step="0.05">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slider-bar">
+            <div>
+              <div style="font-size: 0.76rem; font-weight: 600; color: var(--text-primary);">Vantagem do Mando de Campo</div>
+              <div style="font-size: 0.7rem; color: var(--text-muted);">Ajusta ataque do mandante e contenção do visitante</div>
+            </div>
+            <input type="range" id="homeAdvSlider" min="0" max="25" value="10" step="1">
+            <strong id="homeAdvVal" style="font-family: var(--font-mono); color: var(--neon-green); font-size: 0.86rem;">+10%</strong>
+          </div>
+
+          <table class="market-table">
+            <thead>
+              <tr>
+                <th>Mercado</th>
+                <th>Prob. Real</th>
+                <th>Odd Justa</th>
+                <th style="text-align: right;">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="poissonMarketsBody"></tbody>
+          </table>
+        </section>
+
+        <aside class="summary-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Expectativa de Gols (λ)</h2>
+              <button class="btn-ghost" id="btnSharePoissonCard">Card do Jogo</button>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-tile">
+                <div class="title" id="lambdaHomeLabel">xG Mandante</div>
+                <div class="num text-cyan" id="lambdaHomeVal">0.00</div>
+                <div class="sub">Gols esperados</div>
+              </div>
+              <div class="stat-tile">
+                <div class="title" id="lambdaAwayLabel">xG Visitante</div>
+                <div class="num text-green" id="lambdaAwayVal">0.00</div>
+                <div class="sub">Gols esperados</div>
+              </div>
+            </div>
+
+            <div class="stat-tile" style="margin-top: 10px;">
+              <div class="title">Total de Gols Esperados na Partida</div>
+              <div class="num" id="lambdaTotalVal">0.00</div>
+              <div class="sub" id="matchLean">Tendência: Equilibrado</div>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <div class="card-title" style="font-size: 0.7rem; margin-bottom: 8px; border: none; padding: 0;">Placares Mais Prováveis</div>
+              <div class="score-matrix" id="topScoresGrid"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ABA 3: REMOVEDOR DE MARGEM (NO-VIG FAIR ODDS) -->
+    <div class="tab-panel" id="noVigTab">
+      <div class="grid">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Removedor de Margem da Casa (No-Vig)</h2>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-ghost" id="btnNoVig2Way">2 Vias (Over/Under)</button>
+              <button class="btn-ghost" id="btnNoVig3Way">3 Vias (1X2)</button>
+            </div>
+          </div>
+
+          <div class="input-group" style="margin-bottom: 14px;">
+            <label for="noVigEventName">Nome do Evento / Mercado</label>
+            <input type="text" id="noVigEventName" value="Flamengo x Palmeiras — Resultado Final (1X2)" style="font-family: var(--font-sans);">
+          </div>
+
+          <div class="selections-list" id="noVigOutcomesList"></div>
+        </section>
+
+        <aside class="summary-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Raio-X da Comissão (Juice)</h2>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-tile">
+                <div class="title">Margem da Casa (Vig)</div>
+                <div class="num text-amber" id="vigMarginVal">0.00%</div>
+                <div class="sub" id="vigQualityLabel">Margem padrão</div>
+              </div>
+              <div class="stat-tile">
+                <div class="title">Soma Implícita (Overround)</div>
+                <div class="num" id="overroundVal">100.00%</div>
+                <div class="sub">Acima de 100% é margem</div>
+              </div>
+            </div>
+
+            <p class="formula-note" style="margin-top: 14px;">
+              Extraia a probabilidade justa de uma linha de referência e envie para a <strong>Calculadora EV+</strong> para identificar cotações com vantagem matemática.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ABA 4: CALCULADORA DE ARBITRAGEM (SUREBET) -->
+    <div class="tab-panel" id="surebetTab">
+      <div class="grid">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Divisão de Stake & Arredondamento</h2>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-ghost" id="btnArb2Way">2 Vias</button>
+              <button class="btn-ghost" id="btnArb3Way">3 Vias</button>
+              <button class="btn-cyan" id="btnArbExample">Exemplo Surebet</button>
+            </div>
+          </div>
+
+          <div class="arb-header-bar">
+            <div class="input-group">
+              <label for="arbEventInput">Evento / Mercado</label>
+              <input type="text" id="arbEventInput" value="Flamengo x Grêmio — 1X2 (Surebet Exemplo)" style="font-family: var(--font-sans);">
+            </div>
+            <div class="input-group">
+              <label for="arbTotalStakeInput">Investimento Alvo (R$)</label>
+              <div class="input-wrapper has-prefix">
+                <span class="input-prefix">R$</span>
+                <input type="number" id="arbTotalStakeInput" value="1000" min="1" step="10">
+              </div>
+            </div>
+            <div class="input-group">
+              <label>Arredondar Stakes</label>
+              <div class="round-group" id="arbRoundGroup">
+                <button type="button" class="round-btn active" data-round="none">Exato</button>
+                <button type="button" class="round-btn" data-round="1">R$ 1</button>
+                <button type="button" class="round-btn" data-round="5">R$ 5</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="selections-list" id="arbLegsList"></div>
+        </section>
+
+        <aside class="summary-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Impacto no Lucro por Cenário</h2>
+              <span id="arbEffectiveStakeTag" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--neon-cyan);">Stake Real: R$ 1.000,00</span>
+            </div>
+
+            <div class="ev-banner positive" id="arbBanner">
+              <div>
+                <div class="ev-label" id="arbBannerLabel">Lucro Mínimo Garantido</div>
+                <div class="ev-value" id="arbMinProfitPct">+0.00%</div>
+              </div>
+              <div class="ev-badge" id="arbStatusBadge">SUREBET ATIVA</div>
+            </div>
+
+            <div class="stats-grid" style="margin-top: 12px;">
+              <div class="stat-tile">
+                <div class="title">Soma das Implícitas (ARB %)</div>
+                <div class="num" id="arbSumProb">100.00%</div>
+                <div class="sub" id="arbSubNote">Abaixo de 100% = arbitragem</div>
+              </div>
+
+              <div class="stat-tile">
+                <div class="title">Pior Cenário</div>
+                <div class="num text-green" id="arbMinProfitMoney">R$ 0,00</div>
+                <div class="sub" id="arbProfitRange">Melhor: R$ 0,00</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <div class="card-title" style="font-size: 0.7rem; margin-bottom: 8px; border: none; padding: 0;">Lucro Líquido por Resultado</div>
+              <div id="arbPayoutBreakdown"></div>
+            </div>
+
+            <div style="margin-top: 12px;">
+              <button class="btn-primary" style="width: 100%;" id="btnSaveArbToDiary">+ Registrar Operação no Diário</button>
+            </div>
+
+            <p class="formula-note" style="margin-top: 12px;">
+              Arredondar para múltiplos de <strong>R$ 1</strong> ou <strong>R$ 5</strong> reduz falhas manuais na execução e altera o retorno de cada ponta proporcionalmente à odd.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ABA 5: SIMULADOR MONTE CARLO -->
+    <div class="tab-panel" id="monteCarloTab">
+      <div class="grid">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Simulação Estocástica de Variância (Monte Carlo)</h2>
+            <button class="btn-primary" id="btnRunMC">Rodar Nova Simulação</button>
+          </div>
+
+          <div class="sim-controls">
+            <div class="input-group">
+              <label for="mcBetsInput">Quantidade de Apostas</label>
+              <input type="number" id="mcBetsInput" value="500" min="50" max="2000" step="50">
+            </div>
+            <div class="input-group">
+              <label for="mcSimsInput">Cenários (Trajetórias)</label>
+              <input type="number" id="mcSimsInput" value="40" min="10" max="100" step="10">
+            </div>
+            <div class="input-group">
+              <label for="mcStakeMode">Gestão de Stake</label>
+              <select id="mcStakeMode">
+                <option value="fixed">Stake Fixa (Valor do Bilhete)</option>
+                <option value="kelly">Kelly ¼ Proporcional à Banca</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="chart-wrapper">
+            <canvas id="mcCanvas" width="760" height="310"></canvas>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background: #00ff88;"></i>Média Esperada (EV)</span>
+              <span><i class="legend-dot" style="background: #00e5ff;"></i>Melhor Trajetória (P90)</span>
+              <span><i class="legend-dot" style="background: #ff3b5c;"></i>Pior Trajetória (Drawdown)</span>
+              <span><i class="legend-dot" style="background: rgba(140, 155, 179, 0.35);"></i>Caminhos Individuais</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="summary-panel">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Risco & Retorno Projetado</h2>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-tile">
+                <div class="title">Banca Final Média</div>
+                <div class="num text-green" id="mcAvgFinal">R$ 0,00</div>
+                <div class="sub" id="mcAvgROI">ROI Médio: 0.0%</div>
+              </div>
+
+              <div class="stat-tile">
+                <div class="title">Chance de Terminar no Lucro</div>
+                <div class="num text-cyan" id="mcProfitChance">0.0%</div>
+                <div class="sub">Acima da banca inicial</div>
+              </div>
+
+              <div class="stat-tile">
+                <div class="title">Drawdown Máximo Médio</div>
+                <div class="num text-red" id="mcMaxDrawdown">-0.0%</div>
+                <div class="sub">Queda pico-ao-vale</div>
+              </div>
+
+              <div class="stat-tile">
+                <div class="title">Risco de Quebra (menos de 10% Banca)</div>
+                <div class="num text-amber" id="mcRuinRisk">0.0%</div>
+                <div class="sub">Exposição de risco</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ABA 6: DIÁRIO DE OPERAÇÕES & ROI -->
+    <div class="tab-panel" id="diaryTab">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Diário de Bilhetes & Performance Real</h2>
+          <button class="btn-ghost" id="btnClearDiary">Limpar Histórico</button>
+        </div>
+
+        <div class="diary-stats">
+          <div class="stat-tile">
+            <div class="title">Lucro / Prejuízo Líquido</div>
+            <div class="num" id="diaryNetProfit">R$ 0,00</div>
+            <div class="sub" id="diaryTotalStaked">Investido: R$ 0,00</div>
+          </div>
+          <div class="stat-tile">
+            <div class="title">ROI Realizado</div>
+            <div class="num" id="diaryROI">0.00%</div>
+            <div class="sub">Retorno sobre stake</div>
+          </div>
+          <div class="stat-tile">
+            <div class="title">Taxa de Acerto (Win Rate)</div>
+            <div class="num text-cyan" id="diaryWinRate">0.0%</div>
+            <div class="sub" id="diaryRecord">0W - 0L</div>
+          </div>
+          <div class="stat-tile">
+            <div class="title">EV Médio dos Bilhetes</div>
+            <div class="num text-green" id="diaryAvgEV">+0.00%</div>
+            <div class="sub">Qualidade das entradas</div>
+          </div>
+        </div>
+
+        <div id="diaryListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EXPORTAÇÃO DO CARD -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom: 6px; border: none; padding-bottom: 0;">
+        <h3 class="card-title">Card Pronto para Compartilhar</h3>
+        <button class="btn-remove" id="btnCloseModal">&times;</button>
+      </div>
+      <canvas id="shareCardCanvas" width="800" height="460"></canvas>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btnCopySummary">Copiar Texto</button>
+        <button class="btn-primary" id="btnDownloadPng">Baixar PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Ação concluída!</div>
+
+  <script>
+    // --- Densidade Visual (Confortável / Compacto) ---
+    const DENSITY_KEY = 'matchlab_density_v1';
+    const densityToggle = document.getElementById('densityToggle');
+    const densityBtns = densityToggle.querySelectorAll('.density-btn');
+
+    function applyDensity(mode, notify = false) {
+      const isCompact = mode === 'compact';
+      document.body.classList.toggle('density-compact', isCompact);
+      densityBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.density === mode));
+      localStorage.setItem(DENSITY_KEY, mode);
+      if (notify) {
+        showToast(`Densidade: ${isCompact ? 'Compacto' : 'Confortável'}`);
+      }
+    }
+
+    densityBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyDensity(btn.dataset.density, true));
+    });
+
+    const savedDensity = localStorage.getItem(DENSITY_KEY) || 'comfortable';
+    applyDensity(savedDensity, false);
+
+    // --- Navegação por Abas ---
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function switchTab(tabId) {
+      tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+      if (tabId === 'monteCarloTab') runMonteCarlo();
+      if (tabId === 'diaryTab') renderDiary();
+    }
+
+    tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function formatBRL(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // --- ABA 1: Calculadora EV+ ---
+    const selectionsList = document.getElementById('selectionsList');
+    const stakeInput = document.getElementById('stakeInput');
+    const bankrollInput = document.getElementById('bankrollInput');
+
+    let legs = [
+      { id: 1, match: 'Fluminense x Corinthians — Mais de 1.5 Gols', odd: 1.45, realProb: 74 },
+      { id: 2, match: 'Real Madrid — Vitória (1X2)', odd: 1.65, realProb: 64 }
+    ];
+    let nextId = 3;
+
+    let currentMetrics = {
+      totalOdd: 1, combinedRealProb: 0.5, impliedProb: 50,
+      evPercent: 0, evMoney: 0, quarterKelly: 0, suggestedStake: 0, potentialReturn: 0
+    };
+
+    function renderLegs() {
+      selectionsList.innerHTML = '';
+      document.getElementById('legCount').textContent = `${legs.length} ${legs.length === 1 ? 'seleção' : 'seleções'}`;
+
+      legs.forEach(leg => {
+        const implied = leg.odd > 0 ? (1 / leg.odd) * 100 : 0;
+        const singleEV = ((leg.realProb / 100) * leg.odd - 1) * 100;
+        const evClass = singleEV >= 0 ? 'text-green' : 'text-red';
+
+        const item = document.createElement('div');
+        item.className = 'selection-item';
+        item.innerHTML = `
+          <div class="selection-top">
+            <input type="text" value="${leg.match}" placeholder="Ex: Jogo / Mercado..." data-id="${leg.id}" data-field="match" />
+            ${legs.length > 1 ? `<button class="btn-remove" title="Remover seleção" data-remove="${leg.id}">&times;</button>` : ''}
+          </div>
+          <div class="selection-metrics">
+            <div class="input-group">
+              <label>Odd da Casa</label>
+              <input type="number" step="0.01" min="1.01" value="${leg.odd}" data-id="${leg.id}" data-field="odd" />
+            </div>
+            <div class="input-group">
+              <label>Sua Prob. Real (%)</label>
+              <input type="number" step="0.1" min="1" max="99.9" value="${leg.realProb}" data-id="${leg.id}" data-field="realProb" />
+            </div>
+            <div class="metric-box">
+              <span class="lbl">Implícita / EV</span>
+              <strong>${implied.toFixed(1)}% <span class="${evClass}">(${singleEV >= 0 ? '+' : ''}${singleEV.toFixed(1)}%)</span></strong>
+            </div>
+          </div>
+        `;
+        selectionsList.appendChild(item);
+      });
+
+      calculateAll();
+    }
+
+    function calculateAll() {
+      const stake = Math.max(0, parseFloat(stakeInput.value) || 0);
+      const bankroll = Math.max(0, parseFloat(bankrollInput.value) || 0);
+
+      let totalOdd = 1;
+      let combinedRealProb = 1;
+
+      legs.forEach(leg => {
+        const odd = Math.max(1.01, parseFloat(leg.odd) || 1.01);
+        const prob = Math.min(99.9, Math.max(0.1, parseFloat(leg.realProb) || 50)) / 100;
+        totalOdd *= odd;
+        combinedRealProb *= prob;
+      });
+
+      const impliedProb = (1 / totalOdd) * 100;
+      const realProbPercent = combinedRealProb * 100;
+      const fairOdd = combinedRealProb > 0 ? 1 / combinedRealProb : 0;
+
+      const evDecimal = (combinedRealProb * totalOdd) - 1;
+      const evPercent = evDecimal * 100;
+      const evMoney = stake * evDecimal;
+
+      const potentialReturn = stake * totalOdd;
+      const netProfit = potentialReturn - stake;
+      const edge = realProbPercent - impliedProb;
+
+      const b = totalOdd - 1;
+      const p = combinedRealProb;
+      const q = 1 - p;
+      const fullKelly = b > 0 ? ((b * p) - q) / b : 0;
+      const quarterKelly = Math.max(0, fullKelly * 0.25);
+      const suggestedStake = bankroll * quarterKelly;
+
+      currentMetrics = {
+        totalOdd, combinedRealProb, impliedProb, evPercent,
+        evMoney, quarterKelly, suggestedStake, potentialReturn
+      };
+
+      document.getElementById('totalOdd').textContent = totalOdd.toFixed(2);
+      document.getElementById('fairOdd').textContent = `Odd Justa: ${fairOdd.toFixed(2)}`;
+      document.getElementById('potentialReturn').textContent = formatBRL(potentialReturn);
+      document.getElementById('netProfit').textContent = `Lucro: ${formatBRL(netProfit)}`;
+      document.getElementById('impliedProb').textContent = `${impliedProb.toFixed(2)}%`;
+      document.getElementById('realProb').textContent = `${realProbPercent.toFixed(2)}%`;
+
+      const evBanner = document.getElementById('evBanner');
+      const evPercentEl = document.getElementById('evPercent');
+      const evStatusEl = document.getElementById('evStatus');
+      const edgeDiffEl = document.getElementById('edgeDiff');
+      const evMoneyEl = document.getElementById('evMoney');
+
+      evPercentEl.textContent = `${evPercent >= 0 ? '+' : ''}${evPercent.toFixed(2)}%`;
+      edgeDiffEl.textContent = `${edge >= 0 ? '+' : ''}${edge.toFixed(2)}%`;
+      evMoneyEl.textContent = `${evMoney >= 0 ? '+' : ''}${formatBRL(evMoney)}`;
+
+      if (evPercent >= 0) {
+        evBanner.classList.remove('negative');
+        evBanner.classList.add('positive');
+        evStatusEl.textContent = 'EV+ POSITIVO';
+        edgeDiffEl.className = 'text-green';
+        evMoneyEl.className = 'text-green';
+      } else {
+        evBanner.classList.remove('positive');
+        evBanner.classList.add('negative');
+        evStatusEl.textContent = 'EV- NEGATIVO';
+        edgeDiffEl.className = 'text-red';
+        evMoneyEl.className = 'text-red';
+      }
+
+      document.getElementById('probBarFill').style.width = `${Math.min(100, Math.max(4, realProbPercent))}%`;
+      document.getElementById('kellyStake').textContent = `${formatBRL(suggestedStake)} (${(quarterKelly * 100).toFixed(1)}%)`;
+    }
+
+    selectionsList.addEventListener('input', (e) => {
+      const id = parseInt(e.target.dataset.id, 10);
+      const field = e.target.dataset.field;
+      if (!id || !field) return;
+      const leg = legs.find(item => item.id === id);
+      if (!leg) return;
+
+      if (field === 'match') {
+        leg.match = e.target.value;
+      } else {
+        leg[field] = parseFloat(e.target.value) || 0;
+        const row = e.target.closest('.selection-item');
+        const implied = leg.odd > 0 ? (1 / leg.odd) * 100 : 0;
+        const singleEV = ((leg.realProb / 100) * leg.odd - 1) * 100;
+        const evClass = singleEV >= 0 ? 'text-green' : 'text-red';
+        row.querySelector('.metric-box strong').innerHTML =
+          `${implied.toFixed(1)}% <span class="${evClass}">(${singleEV >= 0 ? '+' : ''}${singleEV.toFixed(1)}%)</span>`;
+        calculateAll();
+      }
+    });
+
+    selectionsList.addEventListener('click', (e) => {
+      const removeId = parseInt(e.target.dataset.remove, 10);
+      if (removeId && legs.length > 1) {
+        legs = legs.filter(l => l.id !== removeId);
+        renderLegs();
+      }
+    });
+
+    document.getElementById('btnAddLeg').addEventListener('click', () => {
+      legs.push({ id: nextId++, match: `Seleção #${legs.length + 1}`, odd: 1.80, realProb: 58 });
+      renderLegs();
+    });
+
+    document.getElementById('btnExample').addEventListener('click', () => {
+      legs = [
+        { id: nextId++, match: 'Corinthians x Fluminense — Ambas Marcam (Sim)', odd: 1.98, realProb: 56 },
+        { id: nextId++, match: 'Flamengo — Mais de 1.5 Gols', odd: 1.52, realProb: 71 },
+        { id: nextId++, match: 'Arsenal — Vitória (1X2)', odd: 1.48, realProb: 72 }
+      ];
+      stakeInput.value = 100;
+      bankrollInput.value = 2500;
+      renderLegs();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      legs = [{ id: nextId++, match: 'Seleção #1', odd: 2.00, realProb: 50 }];
+      stakeInput.value = 100;
+      renderLegs();
+    });
+
+    document.getElementById('btnGoMonteCarlo').addEventListener('click', () => switchTab('monteCarloTab'));
+    stakeInput.addEventListener('input', calculateAll);
+    bankrollInput.addEventListener('input', calculateAll);
+
+    // --- ABA 2: Modelo Poisson Manual Avançado ---
+    const homeNameEl = document.getElementById('homeName');
+    const awayNameEl = document.getElementById('awayName');
+    const homeScoredEl = document.getElementById('homeScored');
+    const homeConcededEl = document.getElementById('homeConceded');
+    const awayScoredEl = document.getElementById('awayScored');
+    const awayConcededEl = document.getElementById('awayConceded');
+    const homeAdvSlider = document.getElementById('homeAdvSlider');
+    const poissonMarketsBody = document.getElementById('poissonMarketsBody');
+    const topScoresGrid = document.getElementById('topScoresGrid');
+
+    let latestPoissonSummary = {
+      homeName: 'Fluminense', awayName: 'Corinthians',
+      lambdaHome: 1.48, lambdaAway: 1.08,
+      pHome: 0, pDraw: 0, pAway: 0, pOver25: 0, pBTTS: 0
+    };
+
+    function factorial(n) {
+      if (n <= 1) return 1;
+      let res = 1;
+      for (let i = 2; i <= n; i++) res *= i;
+      return res;
+    }
+
+    function poissonPMF(lambda, k) {
+      return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
+    }
+
+    function calculatePoisson() {
+      const homeName = homeNameEl.value.trim() || 'Mandante';
+      const awayName = awayNameEl.value.trim() || 'Visitante';
+
+      const hScored = Math.max(0.05, parseFloat(homeScoredEl.value) || 0.05);
+      const hConceded = Math.max(0.05, parseFloat(homeConcededEl.value) || 0.05);
+      const aScored = Math.max(0.05, parseFloat(awayScoredEl.value) || 0.05);
+      const aConceded = Math.max(0.05, parseFloat(awayConcededEl.value) || 0.05);
+
+      const advPct = parseInt(homeAdvSlider.value, 10) || 0;
+      document.getElementById('homeAdvVal').textContent = `+${advPct}%`;
+      const advFactor = 1 + (advPct / 100);
+
+      const lambdaHome = ((hScored + aConceded) / 2) * advFactor;
+      const lambdaAway = ((aScored + hConceded) / 2) / Math.sqrt(advFactor);
+      const totalLambda = lambdaHome + lambdaAway;
+
+      document.getElementById('lambdaHomeLabel').textContent = `xG ${homeName}`;
+      document.getElementById('lambdaAwayLabel').textContent = `xG ${awayName}`;
+      document.getElementById('lambdaHomeVal').textContent = lambdaHome.toFixed(2);
+      document.getElementById('lambdaAwayVal').textContent = lambdaAway.toFixed(2);
+      document.getElementById('lambdaTotalVal').textContent = totalLambda.toFixed(2);
+
+      const leanEl = document.getElementById('matchLean');
+      if (totalLambda >= 2.85) leanEl.textContent = 'Tendência: Jogo aberto / Over gols';
+      else if (totalLambda <= 2.15) leanEl.textContent = 'Tendência: Jogo truncado / Under gols';
+      else leanEl.textContent = 'Tendência: Ritmo moderado';
+
+      const maxGoals = 8;
+      let pHomeWin = 0, pDraw = 0, pAwayWin = 0;
+      let pOver15 = 0, pOver25 = 0, pUnder25 = 0;
+      let pBTTSYes = 0, pBTTSNo = 0;
+      const scoreProbs = [];
+
+      for (let i = 0; i <= maxGoals; i++) {
+        const pi = poissonPMF(lambdaHome, i);
+        for (let j = 0; j <= maxGoals; j++) {
+          const pj = poissonPMF(lambdaAway, j);
+          const p = pi * pj;
+
+          if (i > j) pHomeWin += p;
+          else if (i === j) pDraw += p;
+          else pAwayWin += p;
+
+          const total = i + j;
+          if (total > 1.5) pOver15 += p;
+          if (total > 2.5) pOver25 += p;
+          else pUnder25 += p;
+
+          if (i > 0 && j > 0) pBTTSYes += p;
+          else pBTTSNo += p;
+
+          if (i <= 4 && j <= 4) scoreProbs.push({ score: `${i} - ${j}`, prob: p });
+        }
+      }
+
+      const p1X = pHomeWin + pDraw;
+      const pX2 = pAwayWin + pDraw;
+      const pDNBHome = (pHomeWin + pAwayWin) > 0 ? pHomeWin / (pHomeWin + pAwayWin) : 0.5;
+
+      latestPoissonSummary = {
+        homeName, awayName, lambdaHome, lambdaAway,
+        pHome: pHomeWin * 100, pDraw: pDraw * 100, pAway: pAwayWin * 100,
+        pOver25: pOver25 * 100, pBTTS: pBTTSYes * 100
+      };
+
+      const markets = [
+        { label: `Vitória ${homeName} (1)`, prob: pHomeWin },
+        { label: 'Empate (X)', prob: pDraw },
+        { label: `Vitória ${awayName} (2)`, prob: pAwayWin },
+        { label: `Dupla Chance: ${homeName} ou Empate (1X)`, prob: p1X },
+        { label: `Dupla Chance: ${awayName} ou Empate (X2)`, prob: pX2 },
+        { label: `Empate Anula: ${homeName} (DNB / AH 0.0)`, prob: pDNBHome },
+        { label: 'Ambas Marcam — Sim (BTTS)', prob: pBTTSYes },
+        { label: 'Ambas Marcam — Não', prob: pBTTSNo },
+        { label: 'Mais de 1.5 Gols (Over 1.5)', prob: pOver15 },
+        { label: 'Mais de 2.5 Gols (Over 2.5)', prob: pOver25 },
+        { label: 'Menos de 2.5 Gols (Under 2.5)', prob: pUnder25 }
+      ];
+
+      poissonMarketsBody.innerHTML = '';
+      markets.forEach(m => {
+        const pct = Math.min(99.9, Math.max(0.1, m.prob * 100));
+        const fairOdd = (100 / pct).toFixed(2);
+        const fullTitle = `${homeName} x ${awayName} — ${m.label}`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${m.label}</td>
+          <td class="text-green">${pct.toFixed(1)}%</td>
+          <td>${fairOdd}</td>
+          <td style="text-align: right;">
+            <button class="btn-send" data-match="${fullTitle}" data-prob="${pct.toFixed(1)}" data-odd="${fairOdd}">+ Bilhete</button>
+          </td>
+        `;
+        poissonMarketsBody.appendChild(tr);
+      });
+
+      scoreProbs.sort((a, b) => b.prob - a.prob);
+      topScoresGrid.innerHTML = '';
+      scoreProbs.slice(0, 6).forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'score-pill';
+        div.innerHTML = `<span>${s.score}</span><strong class="text-cyan">${(s.prob * 100).toFixed(1)}%</strong>`;
+        topScoresGrid.appendChild(div);
+      });
+    }
+
+    poissonMarketsBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-send');
+      if (!btn) return;
+      const match = btn.dataset.match;
+      const realProb = parseFloat(btn.dataset.prob);
+      const suggestedOdd = parseFloat((parseFloat(btn.dataset.odd) * 1.05).toFixed(2));
+      legs.push({ id: nextId++, match, odd: suggestedOdd, realProb });
+      renderLegs();
+      showToast(`Adicionado ao bilhete: ${match}`);
+    });
+
+    [homeNameEl, awayNameEl, homeScoredEl, homeConcededEl, awayScoredEl, awayConcededEl, homeAdvSlider].forEach(el => {
+      el.addEventListener('input', calculatePoisson);
+    });
+
+    // --- ABA 3: Removedor de Margem (No-Vig) ---
+    let noVigOutcomes = [
+      { label: 'Mandante (1)', odd: 2.05 },
+      { label: 'Empate (X)', odd: 3.30 },
+      { label: 'Visitante (2)', odd: 3.80 }
+    ];
+
+    function renderNoVig() {
+      const container = document.getElementById('noVigOutcomesList');
+      container.innerHTML = '';
+
+      let impliedSum = 0;
+      noVigOutcomes.forEach(o => {
+        if (o.odd > 1) impliedSum += (1 / o.odd);
+      });
+
+      const overroundPct = impliedSum * 100;
+      const vigPct = Math.max(0, overroundPct - 100);
+
+      document.getElementById('vigMarginVal').textContent = `${vigPct.toFixed(2)}%`;
+      document.getElementById('overroundVal').textContent = `${overroundPct.toFixed(2)}%`;
+
+      const qualityEl = document.getElementById('vigQualityLabel');
+      if (vigPct <= 3.5) {
+        qualityEl.textContent = 'Margem baixa (Linha afiada)';
+        qualityEl.className = 'sub text-green';
+      } else if (vigPct <= 6.5) {
+        qualityEl.textContent = 'Margem moderada';
+        qualityEl.className = 'sub text-amber';
+      } else {
+        qualityEl.textContent = 'Margem alta (Casa recreativa)';
+        qualityEl.className = 'sub text-red';
+      }
+
+      noVigOutcomes.forEach((o, idx) => {
+        const rawProb = o.odd > 1 ? (1 / o.odd) : 0;
+        const fairProb = impliedSum > 0 ? (rawProb / impliedSum) * 100 : 0;
+        const fairOdd = fairProb > 0 ? (100 / fairProb) : 0;
+
+        const div = document.createElement('div');
+        div.className = 'selection-item';
+        div.innerHTML = `
+          <div class="selection-metrics" style="grid-template-columns: 1.2fr 1fr 1.2fr auto; align-items: end;">
+            <div class="input-group">
+              <label>Seleção</label>
+              <input type="text" value="${o.label}" data-nv-idx="${idx}" data-nv-field="label" style="font-family:var(--font-sans);">
+            </div>
+            <div class="input-group">
+              <label>Odd da Casa</label>
+              <input type="number" step="0.01" min="1.01" value="${o.odd}" data-nv-idx="${idx}" data-nv-field="odd">
+            </div>
+            <div class="metric-box">
+              <span class="lbl">Prob. Justa / Odd Justa</span>
+              <strong class="text-green">${fairProb.toFixed(2)}% <span style="color:var(--text-secondary);">(@${fairOdd.toFixed(2)})</span></strong>
+            </div>
+            <button class="btn-send" style="height: 34px;" data-nv-send="${idx}">+ Bilhete</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById('noVigOutcomesList').addEventListener('input', (e) => {
+      const idx = parseInt(e.target.dataset.nvIdx, 10);
+      const field = e.target.dataset.nvField;
+      if (Number.isNaN(idx) || !field) return;
+      if (field === 'label') noVigOutcomes[idx].label = e.target.value;
+      else noVigOutcomes[idx].odd = parseFloat(e.target.value) || 1.01;
+      renderNoVig();
+    });
+
+    document.getElementById('noVigOutcomesList').addEventListener('click', (e) => {
+      const sendIdx = parseInt(e.target.dataset.nvSend, 10);
+      if (Number.isNaN(sendIdx)) return;
+
+      let impliedSum = 0;
+      noVigOutcomes.forEach(o => { if (o.odd > 1) impliedSum += (1 / o.odd); });
+      const rawProb = 1 / noVigOutcomes[sendIdx].odd;
+      const fairProb = +((rawProb / impliedSum) * 100).toFixed(1);
+      const eventPrefix = document.getElementById('noVigEventName').value.trim();
+      const matchName = eventPrefix ? `${eventPrefix} — ${noVigOutcomes[sendIdx].label}` : noVigOutcomes[sendIdx].label;
+
+      legs.push({
+        id: nextId++,
+        match: matchName,
+        odd: noVigOutcomes[sendIdx].odd,
+        realProb: fairProb
+      });
+      renderLegs();
+      showToast(`Probabilidade justa (${fairProb}%) enviada ao bilhete!`);
+    });
+
+    document.getElementById('btnNoVig2Way').addEventListener('click', () => {
+      document.getElementById('noVigEventName').value = 'Mercado Total de Gols (2.5)';
+      noVigOutcomes = [
+        { label: 'Mais de 2.5 Gols (Over)', odd: 1.90 },
+        { label: 'Menos de 2.5 Gols (Under)', odd: 1.90 }
+      ];
+      renderNoVig();
+    });
+
+    document.getElementById('btnNoVig3Way').addEventListener('click', () => {
+      document.getElementById('noVigEventName').value = 'Resultado Final (1X2)';
+      noVigOutcomes = [
+        { label: 'Mandante (1)', odd: 2.05 },
+        { label: 'Empate (X)', odd: 3.30 },
+        { label: 'Visitante (2)', odd: 3.80 }
+      ];
+      renderNoVig();
+    });
+
+    // --- ABA 4: Calculadora de Arbitragem (Surebet + Arredondamento R$ 1 / R$ 5) ---
+    const arbEventInput = document.getElementById('arbEventInput');
+    const arbTotalStakeInput = document.getElementById('arbTotalStakeInput');
+    const arbLegsList = document.getElementById('arbLegsList');
+    const arbPayoutBreakdown = document.getElementById('arbPayoutBreakdown');
+    const arbRoundGroup = document.getElementById('arbRoundGroup');
+
+    let arbRoundStep = 'none';
+
+    let arbLegs = [
+      { outcome: 'Flamengo (1)', bookmaker: 'Casa A', odd: 1.92 },
+      { outcome: 'Empate (X)', bookmaker: 'Casa B', odd: 3.85 },
+      { outcome: 'Grêmio (2)', bookmaker: 'Casa C', odd: 4.90 }
+    ];
+
+    let latestArbSummary = {
+      minProfitPct: 0,
+      minProfitMoney: 0,
+      maxProfitMoney: 0,
+      effectiveStake: 1000,
+      isSurebet: false
+    };
+
+    function roundStake(rawValue, stepMode) {
+      if (stepMode === '1') return Math.max(0, Math.round(rawValue));
+      if (stepMode === '5') return Math.max(0, Math.round(rawValue / 5) * 5);
+      return Math.max(0, +rawValue.toFixed(2));
+    }
+
+    function calculateArbitrage() {
+      const targetStake = Math.max(0, parseFloat(arbTotalStakeInput.value) || 0);
+      arbLegsList.innerHTML = '';
+      arbPayoutBreakdown.innerHTML = '';
+
+      let arbSum = 0;
+      arbLegs.forEach(l => {
+        const odd = parseFloat(l.odd) || 0;
+        if (odd > 1) arbSum += (1 / odd);
+      });
+
+      const isSurebet = arbSum > 0 && arbSum < 1;
+
+      const computedLegs = arbLegs.map(leg => {
+        const odd = Math.max(1.01, parseFloat(leg.odd) || 1.01);
+        const inv = 1 / odd;
+        const share = arbSum > 0 ? (inv / arbSum) : (1 / arbLegs.length);
+        const rawStake = targetStake * share;
+        const finalStake = roundStake(rawStake, arbRoundStep);
+        const grossReturn = finalStake * odd;
+        return { ...leg, odd, share, rawStake, finalStake, grossReturn };
+      });
+
+      const effectiveStake = computedLegs.reduce((acc, item) => acc + item.finalStake, 0);
+
+      let minNet = Infinity;
+      let maxNet = -Infinity;
+
+      computedLegs.forEach((leg, idx) => {
+        const netProfit = leg.grossReturn - effectiveStake;
+        if (netProfit < minNet) minNet = netProfit;
+        if (netProfit > maxNet) maxNet = netProfit;
+
+        const diffFromExact = leg.finalStake - leg.rawStake;
+        const diffLabel = arbRoundStep === 'none'
+          ? 'Sem arredondamento'
+          : `Ajuste: ${diffFromExact >= 0 ? '+' : ''}${formatBRL(diffFromExact)} (de ${formatBRL(leg.rawStake)})`;
+
+        const card = document.createElement('div');
+        card.className = 'selection-item';
+        card.innerHTML = `
+          <div class="arb-leg-grid">
+            <div class="input-group">
+              <label>Resultado / Mercado</label>
+              <input type="text" value="${leg.outcome}" data-arb-idx="${idx}" data-arb-field="outcome" style="font-family:var(--font-sans);">
+            </div>
+            <div class="input-group">
+              <label>Casa de Apostas</label>
+              <input type="text" value="${leg.bookmaker}" data-arb-idx="${idx}" data-arb-field="bookmaker" style="font-family:var(--font-sans);">
+            </div>
+            <div class="input-group">
+              <label>Odd</label>
+              <input type="number" step="0.01" min="1.01" value="${leg.odd}" data-arb-idx="${idx}" data-arb-field="odd">
+            </div>
+          </div>
+          <div class="selection-metrics" style="margin-top: 8px;">
+            <div class="metric-box">
+              <span class="lbl">Stake Final (${(leg.share * 100).toFixed(1)}%)</span>
+              <strong class="text-cyan">${formatBRL(leg.finalStake)}</strong>
+              <span style="font-family:var(--font-mono);font-size:0.66rem;color:var(--text-muted);margin-top:2px;">${diffLabel}</span>
+            </div>
+            <div class="metric-box">
+              <span class="lbl">Retorno Bruto</span>
+              <strong>${formatBRL(leg.grossReturn)}</strong>
+            </div>
+            <div class="metric-box">
+              <span class="lbl">Lucro Se Bater</span>
+              <strong class="${netProfit >= 0 ? 'text-green' : 'text-red'}">${netProfit >= 0 ? '+' : ''}${formatBRL(netProfit)}</strong>
+            </div>
+          </div>
+        `;
+        arbLegsList.appendChild(card);
+
+        const row = document.createElement('div');
+        row.className = 'arb-payout-row';
+        const scenarioPct = effectiveStake > 0 ? (netProfit / effectiveStake) * 100 : 0;
+        row.innerHTML = `
+          <div>
+            <strong>${leg.outcome}</strong>
+            <span style="color:var(--text-muted);">(${leg.bookmaker || 'Casa'} • ${formatBRL(leg.finalStake)})</span>
+          </div>
+          <div style="text-align:right;">
+            <strong class="${netProfit >= 0 ? 'text-green' : 'text-red'}">${netProfit >= 0 ? '+' : ''}${formatBRL(netProfit)}</strong>
+            <span style="color:var(--text-muted);font-size:0.7rem;margin-left:6px;">(${scenarioPct >= 0 ? '+' : ''}${scenarioPct.toFixed(2)}%)</span>
+          </div>
+        `;
+        arbPayoutBreakdown.appendChild(row);
+      });
+
+      if (!Number.isFinite(minNet)) { minNet = 0; maxNet = 0; }
+
+      const minProfitPct = effectiveStake > 0 ? (minNet / effectiveStake) * 100 : 0;
+      const maxProfitPct = effectiveStake > 0 ? (maxNet / effectiveStake) * 100 : 0;
+
+      latestArbSummary = {
+        minProfitPct,
+        minProfitMoney: minNet,
+        maxProfitMoney: maxNet,
+        effectiveStake,
+        isSurebet: isSurebet && minNet > 0
+      };
+
+      document.getElementById('arbEffectiveStakeTag').textContent = `Stake Real: ${formatBRL(effectiveStake)}`;
+      document.getElementById('arbSumProb').textContent = `${(arbSum * 100).toFixed(2)}%`;
+
+      const banner = document.getElementById('arbBanner');
+      const profitPctEl = document.getElementById('arbMinProfitPct');
+      const badgeEl = document.getElementById('arbStatusBadge');
+      const bannerLabelEl = document.getElementById('arbBannerLabel');
+      const minMoneyEl = document.getElementById('arbMinProfitMoney');
+
+      profitPctEl.textContent = `${minProfitPct >= 0 ? '+' : ''}${minProfitPct.toFixed(2)}%`;
+      minMoneyEl.textContent = `${minNet >= 0 ? '+' : ''}${formatBRL(minNet)}`;
+      minMoneyEl.className = `num ${minNet >= 0 ? 'text-green' : 'text-red'}`;
+      document.getElementById('arbProfitRange').textContent = `Melhor: ${maxNet >= 0 ? '+' : ''}${formatBRL(maxNet)} (${maxProfitPct >= 0 ? '+' : ''}${maxProfitPct.toFixed(2)}%)`;
+
+      if (minNet > 0) {
+        banner.classList.remove('negative');
+        banner.classList.add('positive');
+        bannerLabelEl.textContent = 'Lucro Mínimo Garantido';
+        badgeEl.textContent = 'SUREBET ATIVA';
+        document.getElementById('arbSubNote').textContent = 'Todos os cenários fecham no verde';
+      } else if (isSurebet && minNet <= 0) {
+        banner.classList.remove('positive');
+        banner.classList.add('negative');
+        bannerLabelEl.textContent = 'Arredondamento Zerou Lucro Mínimo';
+        badgeEl.textContent = 'AJUSTAR STAKE';
+        document.getElementById('arbSubNote').textContent = 'Tente "Exato" ou aumente o valor';
+      } else {
+        banner.classList.remove('positive');
+        banner.classList.add('negative');
+        bannerLabelEl.textContent = 'Sem Arbitragem (Margem > 0)';
+        badgeEl.textContent = 'SEM SUREBET';
+        document.getElementById('arbSubNote').textContent = 'Soma >= 100%: casa tem margem';
+      }
+    }
+
+    arbRoundGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.round-btn');
+      if (!btn) return;
+      arbRoundStep = btn.dataset.round;
+      arbRoundGroup.querySelectorAll('.round-btn').forEach(b => b.classList.toggle('active', b === btn));
+      calculateArbitrage();
+    });
+
+    arbLegsList.addEventListener('input', (e) => {
+      const idx = parseInt(e.target.dataset.arbIdx, 10);
+      const field = e.target.dataset.arbField;
+      if (Number.isNaN(idx) || !field) return;
+      if (field === 'odd') {
+        arbLegs[idx].odd = parseFloat(e.target.value) || 1.01;
+        calculateArbitrage();
+      } else {
+        arbLegs[idx][field] = e.target.value;
+        calculateArbitrage();
+      }
+    });
+
+    arbTotalStakeInput.addEventListener('input', calculateArbitrage);
+
+    document.getElementById('btnArb2Way').addEventListener('click', () => {
+      arbEventInput.value = 'Palmeiras x São Paulo — Gols (2.5)';
+      arbLegs = [
+        { outcome: 'Mais de 2.5 Gols', bookmaker: 'Casa A', odd: 2.08 },
+        { outcome: 'Menos de 2.5 Gols', bookmaker: 'Casa B', odd: 1.98 }
+      ];
+      calculateArbitrage();
+    });
+
+    document.getElementById('btnArb3Way').addEventListener('click', () => {
+      arbEventInput.value = 'Botafogo x Atlético-MG — 1X2';
+      arbLegs = [
+        { outcome: 'Casa (1)', bookmaker: 'Casa A', odd: 2.15 },
+        { outcome: 'Empate (X)', bookmaker: 'Casa B', odd: 3.55 },
+        { outcome: 'Fora (2)', bookmaker: 'Casa C', odd: 3.90 }
+      ];
+      calculateArbitrage();
+    });
+
+    document.getElementById('btnArbExample').addEventListener('click', () => {
+      arbEventInput.value = 'Flamengo x Grêmio — 1X2 (Surebet Exemplo)';
+      arbTotalStakeInput.value = 1000;
+      arbLegs = [
+        { outcome: 'Flamengo (1)', bookmaker: 'Casa A', odd: 1.92 },
+        { outcome: 'Empate (X)', bookmaker: 'Casa B', odd: 3.85 },
+        { outcome: 'Grêmio (2)', bookmaker: 'Casa C', odd: 4.90 }
+      ];
+      calculateArbitrage();
+      showToast('Exemplo de Surebet carregado!');
+    });
+
+    document.getElementById('btnSaveArbToDiary').addEventListener('click', () => {
+      const eventName = arbEventInput.value.trim() || 'Operação Surebet';
+      const stake = latestArbSummary.effectiveStake || 100;
+      const effectiveOdd = stake > 0 ? +((stake + latestArbSummary.minProfitMoney) / stake).toFixed(2) : 1;
+      const roundTag = arbRoundStep === 'none' ? 'Exato' : `Arred. R$${arbRoundStep}`;
+
+      diaryEntries.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        title: `[SUREBET • ${roundTag}] ${eventName} (${arbLegs.map(l => `${l.outcome} @${l.odd}`).join(' / ')})`,
+        odd: effectiveOdd,
+        realProb: 100,
+        evPercent: +latestArbSummary.minProfitPct.toFixed(2),
+        stake,
+        status: latestArbSummary.isSurebet ? 'green' : 'pending'
+      });
+      saveDiaryToStorage();
+      showToast('Operação de Surebet salva no Diário!');
+    });
+
+    // --- ABA 5: Monte Carlo ---
+    function runMonteCarlo() {
+      const betsCount = Math.min(2000, Math.max(50, parseInt(document.getElementById('mcBetsInput').value, 10) || 500));
+      const simsCount = Math.min(100, Math.max(10, parseInt(document.getElementById('mcSimsInput').value, 10) || 40));
+      const stakeMode = document.getElementById('mcStakeMode').value;
+
+      const startBankroll = Math.max(10, parseFloat(bankrollInput.value) || 2000);
+      const fixedStake = Math.max(1, parseFloat(stakeInput.value) || 100);
+      const odd = currentMetrics.totalOdd;
+      const winProb = currentMetrics.combinedRealProb;
+      const kellyFraction = currentMetrics.quarterKelly > 0 ? currentMetrics.quarterKelly : 0.02;
+
+      const paths = [];
+      let profitablePaths = 0, ruinedPaths = 0, sumFinalBankroll = 0, sumMaxDrawdown = 0;
+
+      for (let s = 0; s < simsCount; s++) {
+        let bank = startBankroll, peak = startBankroll, maxDD = 0, ruined = false;
+        const curve = [bank];
+
+        for (let b = 0; b < betsCount; b++) {
+          if (bank <= startBankroll * 0.1) { ruined = true; curve.push(bank); continue; }
+          const currentStake = stakeMode === 'kelly' ? Math.max(1, bank * kellyFraction) : Math.min(bank, fixedStake);
+          if (Math.random() < winProb) bank += currentStake * (odd - 1);
+          else bank -= currentStake;
+
+          if (bank > peak) peak = bank;
+          const dd = peak > 0 ? ((peak - bank) / peak) * 100 : 0;
+          if (dd > maxDD) maxDD = dd;
+          curve.push(bank);
+        }
+
+        if (bank > startBankroll) profitablePaths++;
+        if (ruined) ruinedPaths++;
+        sumFinalBankroll += bank;
+        sumMaxDrawdown += maxDD;
+        paths.push({ curve, final: bank });
+      }
+
+      paths.sort((a, b) => a.final - b.final);
+      const worstPath = paths[0].curve;
+      const bestPath = paths[Math.floor(paths.length * 0.9)].curve;
+
+      const avgCurve = [];
+      for (let step = 0; step <= betsCount; step++) {
+        let sum = 0;
+        for (let s = 0; s < simsCount; s++) sum += paths[s].curve[step];
+        avgCurve.push(sum / simsCount);
+      }
+
+      const avgFinal = sumFinalBankroll / simsCount;
+      const avgROI = ((avgFinal - startBankroll) / startBankroll) * 100;
+
+      const avgFinalEl = document.getElementById('mcAvgFinal');
+      avgFinalEl.textContent = formatBRL(avgFinal);
+      avgFinalEl.className = `num ${avgFinal >= startBankroll ? 'text-green' : 'text-red'}`;
+      document.getElementById('mcAvgROI').textContent = `Retorno sobre Banca: ${avgROI >= 0 ? '+' : ''}${avgROI.toFixed(1)}%`;
+      document.getElementById('mcProfitChance').textContent = `${((profitablePaths / simsCount) * 100).toFixed(1)}%`;
+      document.getElementById('mcMaxDrawdown').textContent = `-${(sumMaxDrawdown / simsCount).toFixed(1)}%`;
+      document.getElementById('mcRuinRisk').textContent = `${((ruinedPaths / simsCount) * 100).toFixed(1)}%`;
+
+      drawMonteCarloChart(paths.map(p => p.curve), avgCurve, bestPath, worstPath, startBankroll);
+    }
+
+    function drawMonteCarloChart(allCurves, avgCurve, bestCurve, worstCurve, startBankroll) {
+      const canvas = document.getElementById('mcCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      const pad = { top: 20, right: 20, bottom: 28, left: 64 };
+
+      ctx.clearRect(0, 0, w, h);
+
+      let minVal = startBankroll, maxVal = startBankroll;
+      allCurves.forEach(c => c.forEach(v => { if (v < minVal) minVal = v; if (v > maxVal) maxVal = v; }));
+      if (maxVal === minVal) maxVal = minVal + 100;
+
+      const plotW = w - pad.left - pad.right, plotH = h - pad.top - pad.bottom;
+      const toX = (i) => pad.left + (i / (avgCurve.length - 1)) * plotW;
+      const toY = (val) => pad.top + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+
+      ctx.strokeStyle = '#182030';
+      ctx.lineWidth = 1;
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#526178';
+      ctx.textAlign = 'right';
+
+      for (let g = 0; g <= 4; g++) {
+        const val = minVal + (g / 4) * (maxVal - minVal);
+        const y = toY(val);
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+        ctx.fillText(`R$${Math.round(val)}`, pad.left - 8, y + 4);
+      }
+
+      const baseY = toY(startBankroll);
+      ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#526178';
+      ctx.beginPath(); ctx.moveTo(pad.left, baseY); ctx.lineTo(w - pad.right, baseY); ctx.stroke();
+      ctx.restore();
+
+      const strokeCurve = (curve, color, width) => {
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+        curve.forEach((val, idx) => {
+          const x = toX(idx), y = toY(val);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      allCurves.forEach(c => strokeCurve(c, 'rgba(140, 155, 179, 0.14)', 1));
+      strokeCurve(worstCurve, '#ff3b5c', 2);
+      strokeCurve(bestCurve, '#00e5ff', 2);
+      strokeCurve(avgCurve, '#00ff88', 3);
+    }
+
+    document.getElementById('btnRunMC').addEventListener('click', runMonteCarlo);
+    document.getElementById('mcStakeMode').addEventListener('change', runMonteCarlo);
+
+    // --- ABA 6: Diário de Operações (localStorage) ---
+    const DIARY_KEY = 'matchlab_diary_v1';
+    let diaryEntries = JSON.parse(localStorage.getItem(DIARY_KEY) || '[]');
+
+    function saveDiaryToStorage() {
+      localStorage.setItem(DIARY_KEY, JSON.stringify(diaryEntries));
+      document.getElementById('diaryCountBadge').textContent = `(${diaryEntries.length})`;
+    }
+
+    document.getElementById('btnSaveToDiary').addEventListener('click', () => {
+      const stake = Math.max(1, parseFloat(stakeInput.value) || 100);
+      const entry = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        title: legs.map(l => l.match).join(' + '),
+        odd: +currentMetrics.totalOdd.toFixed(2),
+        realProb: +(currentMetrics.combinedRealProb * 100).toFixed(1),
+        evPercent: +currentMetrics.evPercent.toFixed(2),
+        stake,
+        status: 'pending'
+      };
+      diaryEntries.unshift(entry);
+      saveDiaryToStorage();
+      showToast('Bilhete salvo no Diário de Operações!');
+    });
+
+    function renderDiary() {
+      saveDiaryToStorage();
+      const container = document.getElementById('diaryListContainer');
+
+      let netProfit = 0, totalStaked = 0, wins = 0, losses = 0, sumEV = 0;
+
+      diaryEntries.forEach(e => {
+        sumEV += e.evPercent;
+        if (e.status === 'green') {
+          totalStaked += e.stake;
+          netProfit += e.stake * (e.odd - 1);
+          wins++;
+        } else if (e.status === 'red') {
+          totalStaked += e.stake;
+          netProfit -= e.stake;
+          losses++;
+        }
+      });
+
+      const settled = wins + losses;
+      const roi = totalStaked > 0 ? (netProfit / totalStaked) * 100 : 0;
+      const winRate = settled > 0 ? (wins / settled) * 100 : 0;
+      const avgEV = diaryEntries.length > 0 ? sumEV / diaryEntries.length : 0;
+
+      const profitEl = document.getElementById('diaryNetProfit');
+      profitEl.textContent = `${netProfit >= 0 ? '+' : ''}${formatBRL(netProfit)}`;
+      profitEl.className = `num ${netProfit >= 0 ? 'text-green' : 'text-red'}`;
+      document.getElementById('diaryTotalStaked').textContent = `Investido (resolvidas): ${formatBRL(totalStaked)}`;
+
+      const roiEl = document.getElementById('diaryROI');
+      roiEl.textContent = `${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%`;
+      roiEl.className = `num ${roi >= 0 ? 'text-green' : 'text-red'}`;
+
+      document.getElementById('diaryWinRate').textContent = `${winRate.toFixed(1)}%`;
+      document.getElementById('diaryRecord').textContent = `${wins}W - ${losses}L`;
+      document.getElementById('diaryAvgEV').textContent = `${avgEV >= 0 ? '+' : ''}${avgEV.toFixed(2)}%`;
+
+      if (diaryEntries.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; padding: 16px 0;">Nenhum bilhete registrado ainda. Monte uma análise na aba <strong>Calculadora EV+</strong> ou <strong>Arbitragem</strong> e salve no diário.</p>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      diaryEntries.forEach(entry => {
+        const statusLabel = entry.status === 'green' ? 'GREEN' : entry.status === 'red' ? 'RED' : 'PENDENTE';
+        const badgeClass = entry.status === 'green' ? 'badge-green' : entry.status === 'red' ? 'badge-red' : 'badge-pending';
+
+        const div = document.createElement('div');
+        div.className = `diary-item status-${entry.status}`;
+        div.innerHTML = `
+          <div style="flex: 1; min-width: 240px;">
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom:4px;">
+              <span class="badge-pill ${badgeClass}">${statusLabel}</span>
+              <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-muted);">${entry.date}</span>
+              <span style="font-family:var(--font-mono); font-size:0.74rem; color:${entry.evPercent >= 0 ? 'var(--neon-green)' : 'var(--neon-red)'};">EV ${entry.evPercent >= 0 ? '+' : ''}${entry.evPercent}%</span>
+            </div>
+            <div style="font-size:0.88rem; font-weight:500;">${entry.title}</div>
+            <div style="font-family:var(--font-mono); font-size:0.76rem; color:var(--text-secondary); margin-top:4px;">
+              Stake: ${formatBRL(entry.stake)} • Odd: @${entry.odd.toFixed(2)} • Retorno: ${formatBRL(entry.stake * entry.odd)}
+            </div>
+          </div>
+          <div class="status-actions">
+            <button class="btn-send" data-diary-id="${entry.id}" data-set-status="green">Green</button>
+            <button class="btn-ghost" style="color:var(--neon-red); padding:5px 10px; font-size:0.74rem;" data-diary-id="${entry.id}" data-set-status="red">Red</button>
+            <button class="btn-remove" title="Excluir" data-diary-del="${entry.id}">&times;</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    document.getElementById('diaryListContainer').addEventListener('click', (e) => {
+      const id = parseInt(e.target.dataset.diaryId, 10);
+      const newStatus = e.target.dataset.setStatus;
+      if (id && newStatus) {
+        const item = diaryEntries.find(x => x.id === id);
+        if (item) { item.status = newStatus; renderDiary(); }
+      }
+      const delId = parseInt(e.target.dataset.diaryDel, 10);
+      if (delId) {
+        diaryEntries = diaryEntries.filter(x => x.id !== delId);
+        renderDiary();
+      }
+    });
+
+    document.getElementById('btnClearDiary').addEventListener('click', () => {
+      diaryEntries = [];
+      renderDiary();
+      showToast('Histórico limpo.');
+    });
+
+    // --- Exportação Card PNG ---
+    const shareModal = document.getElementById('shareModal');
+    const shareCanvas = document.getElementById('shareCardCanvas');
+    let lastCardMode = 'ev';
+
+    function renderShareCard(mode) {
+      lastCardMode = mode;
+      const ctx = shareCanvas.getContext('2d');
+      const w = shareCanvas.width, h = shareCanvas.height;
+
+      ctx.fillStyle = '#05070a';
+      ctx.fillRect(0, 0, w, h);
+
+      const grad = ctx.createRadialGradient(120, 40, 10, 120, 40, 460);
+      grad.addColorStop(0, 'rgba(0, 255, 136, 0.14)');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#1c2434';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+
+      ctx.fillStyle = '#00ff88';
+      ctx.beginPath(); ctx.arc(52, 56, 7, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#f4f7fb';
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText('MatchLab', 70, 64);
+
+      ctx.fillStyle = '#8c9bb3';
+      ctx.font = '600 14px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(mode === 'ev' ? 'RELATÓRIO DE VALOR ESPERADO (EV+)' : 'PROJEÇÃO ESTATÍSTICA POISSON', w - 48, 62);
+      ctx.textAlign = 'left';
+
+      ctx.strokeStyle = '#1c2434';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(44, 88); ctx.lineTo(w - 44, 88); ctx.stroke();
+
+      if (mode === 'ev') {
+        const isPos = currentMetrics.evPercent >= 0;
+        const accent = isPos ? '#00ff88' : '#ff3b5c';
+
+        ctx.fillStyle = '#0b0f17'; ctx.fillRect(44, 108, w - 88, 92);
+        ctx.strokeStyle = accent; ctx.lineWidth = 1.5; ctx.strokeRect(44, 108, w - 88, 92);
+
+        ctx.fillStyle = '#8c9bb3'; ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText('VALOR ESPERADO DO BILHETE', 66, 136);
+
+        ctx.fillStyle = accent; ctx.font = 'bold 38px "JetBrains Mono", monospace';
+        ctx.fillText(`${currentMetrics.evPercent >= 0 ? '+' : ''}${currentMetrics.evPercent.toFixed(2)}%`, 66, 180);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f4f7fb'; ctx.font = 'bold 22px "JetBrains Mono", monospace';
+        ctx.fillText(`Odd @${currentMetrics.totalOdd.toFixed(2)}`, w - 66, 152);
+        ctx.fillStyle = '#00e5ff'; ctx.font = '600 14px "JetBrains Mono", monospace';
+        ctx.fillText(`Prob. Real: ${(currentMetrics.combinedRealProb * 100).toFixed(1)}%`, w - 66, 180);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#8c9bb3'; ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText('SELEÇÕES ANALISADAS:', 44, 232);
+
+        legs.slice(0, 4).forEach((l, idx) => {
+          const y = 262 + idx * 34;
+          ctx.fillStyle = '#f4f7fb'; ctx.font = '500 15px Inter, sans-serif';
+          const label = l.match.length > 52 ? l.match.slice(0, 49) + '...' : l.match;
+          ctx.fillText(`• ${label}`, 48, y);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#00ff88'; ctx.font = '600 14px "JetBrains Mono", monospace';
+          ctx.fillText(`@${Number(l.odd).toFixed(2)} (${l.realProb}%)`, w - 48, y);
+          ctx.textAlign = 'left';
+        });
+      } else {
+        const s = latestPoissonSummary;
+        ctx.fillStyle = '#f4f7fb'; ctx.font = 'bold 28px Inter, sans-serif';
+        ctx.fillText(`${s.homeName}  vs  ${s.awayName}`, 44, 138);
+
+        ctx.fillStyle = '#00e5ff'; ctx.font = '600 16px "JetBrains Mono", monospace';
+        ctx.fillText(`xG Esperado: ${s.lambdaHome.toFixed(2)}  x  ${s.lambdaAway.toFixed(2)}`, 44, 170);
+
+        const boxes = [
+          { title: `Vitória ${s.homeName}`, val: `${s.pHome.toFixed(1)}%`, color: '#00e5ff' },
+          { title: 'Empate (X)', val: `${s.pDraw.toFixed(1)}%`, color: '#f4f7fb' },
+          { title: `Vitória ${s.awayName}`, val: `${s.pAway.toFixed(1)}%`, color: '#00ff88' },
+          { title: 'Ambas Marcam (BTTS)', val: `${s.pBTTS.toFixed(1)}%`, color: '#00ff88' },
+          { title: 'Mais de 2.5 Gols', val: `${s.pOver25.toFixed(1)}%`, color: '#00e5ff' },
+          { title: 'Total Gols λ', val: `${(s.lambdaHome + s.lambdaAway).toFixed(2)}`, color: '#ffb800' }
+        ];
+
+        boxes.forEach((b, i) => {
+          const col = i % 3, row = Math.floor(i / 3);
+          const bx = 44 + col * 242, by = 198 + row * 92;
+
+          ctx.fillStyle = '#0b0f17'; ctx.fillRect(bx, by, 228, 78);
+          ctx.strokeStyle = '#1c2434'; ctx.strokeRect(bx, by, 228, 78);
+
+          ctx.fillStyle = '#8c9bb3'; ctx.font = '500 13px Inter, sans-serif';
+          ctx.fillText(b.title, bx + 14, by + 26);
+
+          ctx.fillStyle = b.color; ctx.font = 'bold 24px "JetBrains Mono", monospace';
+          ctx.fillText(b.val, bx + 14, by + 60);
+        });
+      }
+
+      ctx.fillStyle = '#526178'; ctx.font = '500 13px "JetBrains Mono", monospace';
+      ctx.fillText('Simulado em MatchLab Quant Engine • Análise Estatística', 44, h - 36);
+      shareModal.classList.add('open');
+    }
+
+    document.getElementById('btnOpenShareCard').addEventListener('click', () => renderShareCard('ev'));
+    document.getElementById('btnSharePoissonCard').addEventListener('click', () => renderShareCard('poisson'));
+    document.getElementById('btnCloseModal').addEventListener('click', () => shareModal.classList.remove('open'));
+
+    document.getElementById('btnDownloadPng').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `matchlab-${lastCardMode}-${Date.now()}.png`;
+      link.href = shareCanvas.toDataURL('image/png');
+      link.click();
+      showToast('Card PNG baixado!');
+    });
+
+    document.getElementById('btnCopySummary').addEventListener('click', () => {
+      const text = lastCardMode === 'ev'
+        ? `📊 Análise MatchLab EV+\nOdd Total: @${currentMetrics.totalOdd.toFixed(2)} | Prob. Real: ${(currentMetrics.combinedRealProb * 100).toFixed(1)}% | EV: ${currentMetrics.evPercent >= 0 ? '+' : ''}${currentMetrics.evPercent.toFixed(2)}%\n` + legs.map(l => `• ${l.match} (@${l.odd})`).join('\n')
+        : `⚽ Modelo Poisson — ${latestPoissonSummary.homeName} x ${latestPoissonSummary.awayName}\nxG: ${latestPoissonSummary.lambdaHome.toFixed(2)} x ${latestPoissonSummary.lambdaAway.toFixed(2)} | BTTS: ${latestPoissonSummary.pBTTS.toFixed(1)}% | Over 2.5: ${latestPoissonSummary.pOver25.toFixed(1)}%`;
+
+      navigator.clipboard?.writeText(text);
+      showToast('Resumo copiado!');
+    });
+
+    renderLegs();
+    calculatePoisson();
+    renderNoVig();
+    calculateArbitrage();
+    saveDiaryToStorage();
+  </script>
+</body>
+</html>
